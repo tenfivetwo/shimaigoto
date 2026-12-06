@@ -259,6 +259,43 @@ body.placing #placebar{display:grid;grid-template-columns:1.3fr repeat(4,minmax(
 #placebar .go:disabled{background:var(--allb);border-color:var(--edge);color:var(--mute);cursor:default}
 body.holding .grid{touch-action:none}
 @media(max-width:860px){body.finding .tools,body.finding #placebar{display:none!important}body.finding #findbar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}body.finding #findbar .fb,body.finding #findbar button{min-height:42px}body.placing .tools{display:none}body.placing #placebar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}}
+/* 部屋の絵：部屋に出ている物が床に散らかって見える。片付けると減っていき、ゼロになるとすっきりした部屋に */
+.rpic{position:relative;isolation:isolate;height:150px;border-radius:10px;overflow:hidden;margin:0 0 8px;border:1px solid var(--edge);background:linear-gradient(light-dark(#f4efe6,#2a2622) 0 56%,light-dark(#dcbc93,#56412e) 56%)}
+.rpic::before{content:"";position:absolute;left:0;right:0;top:56%;bottom:0;background:repeating-linear-gradient(90deg,transparent 0 44px,rgba(0,0,0,.07) 44px 46px)}
+.rpic .win{position:absolute;right:16px;top:12px;width:64px;height:50px;border:4px solid light-dark(#fff,#8d857c);border-radius:3px;background:linear-gradient(#a9b7c6,#e4e9ee)}
+.rpic .win::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 2px),light-dark(#fff,#8d857c) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}
+.rpic .win.sum{background:radial-gradient(circle at 75% 30%,#ffd84d 0 7px,transparent 8px),linear-gradient(#7cc4f5,#d6efff)}
+.rpic .win.win{background:radial-gradient(circle,#fff 0 1.5px,transparent 2px) 0 0/12px 12px,linear-gradient(#a9b7c6,#e4e9ee)}
+.rpic .win.humid{background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(255,255,255,.6) 6px 7px),linear-gradient(#8e9aa6,#c9d1d8)}
+.rpic.clean::after{content:"";position:absolute;left:24%;right:24%;bottom:10px;height:26px;border-radius:50%;background:light-dark(#e8c3b4,#5b3f37);box-shadow:inset 0 0 0 4px light-dark(#f3dcd2,#6d4d43)}
+.rpic .plant{position:absolute;left:16px;bottom:8px;width:34px;height:52px;fill:none;stroke:#2f9a60;stroke-width:2.4;stroke-linecap:round;z-index:1}.rpic .plant .pot{fill:#c97b4a;stroke:#a35f33}
+#room .rlab{position:absolute;left:8px;top:6px;margin:0;z-index:60;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:calc(100% - 96px)}
+.mood{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:#fff;background:var(--red);white-space:nowrap}
+.mood.m0{background:#2f9a60}.mood.m1{background:#5f9e3a}.mood.m2{background:#d9822b}
+.pi{position:absolute;padding:0;min-height:0;border:1.5px solid;border-radius:7px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%) rotate(var(--r));box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pi:hover{z-index:50!important;filter:brightness(1.08)}
+.pi.held{outline:3px solid var(--red);translate:0 -12px;z-index:55!important}
+.pi.drop{animation:drop .55s cubic-bezier(.3,1.4,.6,1) both}
+@keyframes drop{0%{translate:0 -170px;opacity:0}60%{opacity:1}100%{translate:0 0}}
+body.finding .pi{opacity:.55}
+@media(max-width:860px){
+  .rpic{height:40px;margin:0 0 4px;background:linear-gradient(light-dark(#f4efe6,#2a2622) 0 30%,light-dark(#dcbc93,#56412e) 30%)}
+  .rpic::before{top:30%}
+  .rpic .win,.rpic .plant{display:none}
+  .rpic.clean::after{left:58%;right:8%;height:16px;bottom:5px}
+  #room .rlab{top:50%;translate:0 -50%;left:4px;font-size:12.5px;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);max-width:calc(100% - 8px)}
+  .mood{font-size:11px}
+  .pi{pointer-events:none;border-radius:5px;border-width:1px}
+  #hand.on~#room .rpic,body.boxopen #room .rpic{display:none}
+}
+/* パズル（短い面） */
+.tsec{margin:18px 0 0;font-size:17px}.tsec small{font-weight:400;font-size:12.5px;margin-left:6px}
+.pzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:8px 0}
+.pz-b{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;line-height:1.3}
+.pz-b small{font-weight:700;color:var(--red)}.pz-b .stars{font-size:16px;margin:3px 0 0}
+.pzc{list-style:none;padding:0;margin:8px 0;font-size:14px}.pzc li{padding:2px 0}.pzc li::before{content:"☆";color:#e9a52b;margin-right:6px}.pzc li.ok::before{content:"★"}.pzc li.ok{font-weight:700}
+.pz{display:none}body.puz .pz{display:inline-block}body.puz .np,body.puz #hand .row button small{display:none}
+@media(max-width:860px){body.puz .tools{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* ホーム画面のアプリ（iPhone）で、横向きのときノッチに隠れないように */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media(max-width:860px){#stage,#dock,#boxv{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}}
@@ -270,11 +307,13 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <div class="date"><b id="hDate"></b><span id="hTime"></span><small id="hOff"></small></div>
   <div class="chips"><span class="chip" id="hTidy"></span><span class="chip" id="hSeason"></span><span class="chip" id="hMoney"></span><span class="chip" id="hHanger"></span><span class="chip" id="hPack"></span><span class="chip" id="hHook"></span></div>
   <div class="btns">
-    <button data-act="cal">カレンダー</button>
-    <button data-act="shop" class="red">100均へ</button>
+    <button data-act="cal" class="np">カレンダー</button>
+    <button data-act="shop" class="red np">100均へ</button>
     <button data-act="undo">1つ戻す</button>
-    <button data-act="skip">次の予定まで</button>
-    <button data-act="sleep">寝る</button>
+    <button data-act="skip" class="np">次の予定まで</button>
+    <button data-act="sleep" class="np">寝る</button>
+    <button data-act="puzretry" class="pz">やり直す</button>
+    <button data-act="puzlist" class="pz">パズル一覧</button>
     <button data-act="menu" aria-label="メニュー">メニュー</button>
   </div>
 </header>
@@ -287,10 +326,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
       <div id="room" class="panel"></div>
       <nav class="tools" aria-label="操作">
         <button data-act="undo">戻す</button>
-        <button data-act="shop" class="red">100均</button>
-        <button data-act="cal">暦</button>
-        <button data-act="skip">次の予定</button>
-        <button data-act="sleep">寝る</button>
+        <button data-act="shop" class="red np">100均</button>
+        <button data-act="cal" class="np">暦</button>
+        <button data-act="skip" class="np">次の予定</button>
+        <button data-act="sleep" class="np">寝る</button>
+        <button data-act="puzretry" class="pz">やり直す</button>
+        <button data-act="puzlist" class="pz">一覧</button>
         <button data-act="status">具合</button>
         <button data-act="menu">…</button>
       </nav>
@@ -441,6 +482,35 @@ CLOSETS.shosai={name:'書斎の棚',desc:'4段のオープン棚。書類や小�
     {m:11,d:20,title:'冬支度',text:'ヒーターと手袋を買った。',items:[Bi('セラミックヒーター','冬',2,3),Sm('手袋','冬',1,1)]},
     {m:1,d:2,title:'年賀状が届いた',text:'今年の年賀状。',items:[Dc('今年の年賀状',2,1)]},
     {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]};
+
+/* ---- パズル：決まった物を、決まった小さな収納にしまう短い面（1回3〜5分）。
+   ★は「全部しまう」「きれい100%（use の面は使いやすさも100%）」「目安の手数以内」の3つ。面は後ろに足していく ---- */
+const PUZ=[
+  {name:'たたんで重ねる',par:4,lead:'棚の物は、下に支えが要る。セーターとTシャツを、はみ出さず・ぐらつかずに全部しまおう。',
+    zones:[{k:'s',name:'棚',type:'shelf',w:6,h:3,acc:3,grav:true,dp:4}],
+    items:[Cl('セーター','通年','fold',1,3,3,2),Cl('セーター','通年','fold',1,3,3,2),Cl('Tシャツ','通年','fold',1,3,3,1),Cl('Tシャツ','通年','fold',1,3,3,1)]},
+  {name:'重い物は下に',par:4,lead:'服の上に鞄を乗せると、つぶれてしまう（きれいさが下がる）。重い物から先に、下へ。',
+    zones:[{k:'s',name:'棚',type:'shelf',w:6,h:4,acc:3,grav:true,dp:5}],
+    items:[Cl('セーター','通年','fold',1,3,3,2),Cl('Tシャツ','通年','fold',1,3,3,1),Bg('リュック','通年',3,3),Bg('ショルダーバッグ','通年',3,2)]},
+  {name:'本を立てる',par:6,lead:'立てた本は、横に支え（壁やほかの本）がないと倒れる。入りきらない本は「向きを変える（R）」で寝かせよう。',
+    zones:[{k:'s',name:'本棚',type:'shelf',w:6,h:3,acc:3,grav:true,dp:4}],
+    items:[Bk('図鑑',2,3),Bk('新刊の単行本',1,3),Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2)]},
+  {name:'小物は入れ物に',par:10,boxes:['kobako','kobako'],lead:'小物をそのまま棚に置くと、むき出しで散らかって見える。小物入れを棚に置いてから、小物を持って小物入れをクリック（指ならタップして「箱に入れる」）。',
+    zones:[{k:'s',name:'棚',type:'shelf',w:4,h:2,acc:3,grav:true,dp:4}],
+    items:[Cl('キャミソール','通年','fold',1,2,2,1),Cl('キャミソール','通年','fold',1,2,2,1),Sm('ハンカチ','通年',1,1),Sm('ハンカチ','通年',1,1),Sm('靴下','通年',1,1),Sm('靴下','通年',1,1),Sm('ベルト','通年',2,1),Sm('ネクタイ','通年',2,1)]},
+  {name:'吊るす・たたむ',par:7,hangers:1,lead:'空いているハンガーは1本だけ。かけられない服は「たたむ（F）」。吊るした服の下に物を置くと、裾が当たってしわになる。',
+    zones:[{k:'p',name:'ハンガーパイプ（下は床）',type:'pipe',w:6,h:6,acc:3,grav:true,dp:6}],
+    items:[Cl('ワンピース','通年','hang',1,5,3,1,H),Cl('ジャケット','通年','hang',2,3,4,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1),Cl('ワイシャツ','通年','hang',1,3,3,1),Cl('セーター','通年','fold',1,3,3,2),Cl('Tシャツ','通年','fold',1,3,3,1)]},
+  {name:'衣替え（奥と手前）',par:10,use:true,season:'夏',lead:'今は夏。夏物は取り出しやすい下の棚へ、冬物は上の枕棚へ。奥に置くときは先に奥から（手前に物があると、奥には置けない）。',
+    zones:[{k:'t',name:'枕棚',type:'shelf',w:6,h:2,acc:1,grav:true,deep:true,dp:6},{k:'s',name:'下の棚',type:'shelf',w:6,h:2,acc:3,grav:true,deep:true,dp:6}],
+    items:[Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('フリース','冬','fold',1,3,3,2),Cl('カーディガン','冬','fold',1,3,3,2),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('ポロシャツ','夏','fold',1,3,3,1),Cl('カットソー','夏','fold',1,3,3,1),Cl('ハーフパンツ','夏','fold',1,3,3,1),Cl('キャミソール','夏','fold',1,2,2,1)]},
+  {name:'ぜんぶまとめて',par:13,use:true,hangers:2,boxes:['kobako'],lead:'今は冬。冬物と一年中使う物は取り出しやすいパイプの段へ、季節外れの夏物は枕棚へ。空いているハンガーは2本、小物は小物入れに。',
+    zones:[{k:'t',name:'枕棚',type:'shelf',w:8,h:2,acc:1,grav:true,deep:true,dp:6},{k:'p',name:'ハンガーパイプ（下は床）',type:'pipe',w:8,h:6,acc:3,grav:true,dp:6}],
+    items:[Cl('ダウンコート','冬','hang',3,4,4,2,H),Cl('ワイシャツ','通年','hang',1,3,3,1),Cl('ワイシャツ','通年','hang',1,3,3,1),Cl('ワンピース','夏','hang',1,5,3,1),Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Bg('リュック','通年',3,3),Sm('ハンカチ','通年',1,1),Sm('靴下','通年',1,1)]}
+];
+PUZ.forEach((p,i)=>{CLOSETS['pz'+i]={name:p.name,desc:p.lead,money:0,hangers:p.hangers||0,boxes:p.boxes||[],zones:p.zones,items:p.items,arrivals:[],puz:i}});
+const PKEY='shimaigoto-puz';
+const puzBest=()=>{try{return JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){return{}}};
 
 /* 収納の奥行き（1マス＝約10cm）。押し入れは深く、タンスと書斎の棚は浅い */
 for(const[k,c]of Object.entries(CLOSETS))for(const z of c.zones)if(z.dp==null)z.dp={oshiire:8,tansu:4,shosai:4}[k]||6;
@@ -834,9 +904,10 @@ function warn(s,id){
   tip(s);const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200);
   if(id)requestAnimationFrame(()=>{const el=document.querySelector(`.it[data-id="${id}"]`);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}});
 }
-function save(){if(S.preview)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(S.preview||S.puz!=null)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function act(cost,fn){
+  if(S.puz!=null){undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();S.moves++;fn();render();return true}
   if(S.min+cost>END){warn(`${fmtT(S.min+cost)}になってしまいます。今日はもう寝ましょう`);return false}
   undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();
   S.min+=cost;S.worked[S.day]=1;fn();save();render();return true;
@@ -971,7 +1042,7 @@ function findEnd(res){
   showModal(`<p class="grade">${k.i}</p><h2>${k.t}</h2>${res?`<p>「${esc(o.name)}」を${esc(res.from)}から出した。</p><ul class="costs"><li>見つけるまで <b>${res.secs}秒</b></li>${res.costs.map(c=>`<li>${esc(c.t)} <b>+${c.m}分</b></li>`).join('')}${res.costs.length?'':'<li>すぐ手に取れた <b>+0分</b></li>'}</ul>`:''}<p class="note">${k.n}${res?`使った「${esc(o.name)}」は部屋に出ています。あとでしまおう。`:''}</p><div class="row"><button class="red" data-act="close">つづける</button></div>`);
 }
 function findClick(e){
-  const T=byId(S.find.id),card=e.target.closest('.card[data-id]'),itEl=e.target.closest('.it[data-id]');
+  const T=byId(S.find.id),card=e.target.closest('.card[data-id],.pi[data-id]'),itEl=e.target.closest('.it[data-id]');
   const o=card?byId(card.dataset.id):itEl?byId(itEl.dataset.id):null;if(!o)return;
   if(o===T){findGot(o);return}
   if(o.cat==='box'&&!card){openBox=o.id;sfx('open');render();tip(`「${o.name}」を開けた`);return}
@@ -1007,10 +1078,11 @@ function placeAt(it,t){
     else if(wo)warn(`しまったけれど、${asHang(it,it.loc)?`「${it.name}」の裾が「${wo.name}」`:`「${wo.name}」の裾が「${it.name}」`}に当たって、しわになります（減点）`);
     else if(nc.length)warn(`「${nc[0].name}」の上に重い物が乗って、つぶれます（減点）`,nc[0].id);
     else if(un)warn(`「${it.name}」はぐらぐらして不安定です（減点）。下の物の真ん中に乗せましょう`,it.id);
-    else tip(`「${it.name}」を${where(it.loc)}に${it.loc.lv?`重ねて（${it.loc.lv+1}段目）`:''}しまった（3分）`);
+    else tip(`「${it.name}」を${where(it.loc)}に${it.loc.lv?`重ねて（${it.loc.lv+1}段目）`:''}しまった${S.puz!=null?'':'（3分）'}`);
   });
   justPut=null;
   if(done){sfx(clean?'nice':'bad');if(clean)spark(it.id);if(outBefore>0&&!stats().out.length)celebrate('部屋に出ている物がゼロに！ すっきり片付いた')}
+  if(done&&S.puz!=null&&!stats().out.length)setTimeout(puzDone,900);
   return done;
 }
 function boxFit(it,box){
@@ -1136,7 +1208,9 @@ function renderTop(){
   {const st=stats(),el=$('#hTidy');el.innerHTML=`しまえた <b>${st.place}%</b>・きれい <b>${st.tidy}%</b>`;
     if(prevSt&&prevSt.ck===S.ck&&(st.place!==prevSt.place||st.tidy!==prevSt.tidy)){const up=st.place+st.tidy>prevSt.place+prevSt.tidy;el.classList.remove('up','down');void el.offsetWidth;el.classList.add(up?'up':'down')}
     prevSt={ck:S.ck,place:st.place,tidy:st.tidy}}
-  const s0=startMin(S.day);$('#dayfill').style.width=Math.max(0,Math.min(100,(S.min-s0)/(END-s0)*100))+'%';
+  {const pz=S.puz!=null?PUZ[S.puz]:null;$('#hMoney').hidden=!!pz;$('#hSeason').hidden=!!pz&&!pz.use;$('#hHanger').hidden=!!pz&&!pz.hangers;$('#hPack').hidden=!!pz;$('#hHook').hidden=!!pz;
+    if(pz){$('#hDate').textContent=`パズル${S.puz+1}　${pz.name}`;$('#hTime').textContent=`${S.moves}手`;$('#hOff').textContent=`目安 ${pz.par}手`;$('#dayfill').style.width=Math.min(100,S.moves/pz.par*100)+'%'}}
+  if(S.puz==null){const s0=startMin(S.day);$('#dayfill').style.width=Math.max(0,Math.min(100,(S.min-s0)/(END-s0)*100))+'%'}
   $('.daybar').style.top=$('.top').offsetHeight+'px';
 }
 const MOB=matchMedia('(max-width:860px)');
@@ -1198,24 +1272,69 @@ function syncOrder(){
   for(const o of add)S.order.push(o.id);
 }
 function compactOrder(){if(S.order)S.order=S.order.filter(id=>inRoom(byId(id)))}
+/* 部屋の絵：部屋に出ている物を床に散らかった山として描く（並びは物ごとに決まった乱数。大きい物ほど下） */
+let pileSeen=new Set();
+const hsh=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h>>>0};
+const MOOD=n=>n===0?['すっきり！','m0']:n<=3?['あと少し','m1']:n<=12?['散らかっている','m2']:n<=30?['かなり散らかっている','m3']:['足の踏み場もない','m3'];
+function pileHTML(its,W){
+  const mob=MOB.matches,H=mob?40:150,sc=mob?.5:1,B=30,col=new Array(B).fill(0),ps=[];
+  const sp=Math.min(mob?.4:.9,.32+its.length*.02),cx0=mob?.78:.5;
+  const list=its.slice().sort((a,b)=>{const[aw,ah]=base(a),[bw,bh]=base(b);return bw*bh-aw*ah});
+  for(const o of list){
+    const[w,h]=base(o),sz=Math.round((18+Math.min(w*h,12)*2)*sc),r=hsh(S.ck+o.id),cx=cx0+((r%1000)/1000-.5)*sp;
+    const bw=Math.max(1,Math.round(sz/W*B)),b0=Math.max(0,Math.min(B-bw,Math.round(cx*B-bw/2)));
+    let y=0;for(let k=b0;k<b0+bw;k++)y=Math.max(y,col[k]);for(let k=b0;k<b0+bw;k++)col[k]=y+sz*.5;
+    ps.push({o,sz,x:(b0+bw/2)/B*100,y,rt:((r>>>12)%40)-20});
+  }
+  const maxY=Math.max(0,...ps.map(p=>p.y)),avail=H-(mob?4:40)-Math.max(0,...ps.map(p=>p.sz)),k=maxY>avail?Math.max(0,avail)/maxY:1;
+  return ps.map((p,i)=>{const o=p.o,nw=!pileSeen.has(o.id);pileSeen.add(o.id);
+    return `<button class="pi s-${sk(o)}${o.cat==='box'?' c-box':''}${o.loc.t==='hand'?' held':''}${nw?' drop':''}" data-id="${o.id}" tabindex="-1" aria-hidden="true" title="${esc(o.name)}" style="left:${p.x}%;bottom:${(mob?2:6)+p.y*k}px;width:${p.sz}px;height:${p.sz}px;--r:${p.rt}deg;z-index:${i+1};animation-delay:${nw?Math.min(i*25,600):0}ms">${pic(o,Math.round(p.sz*.7))}</button>`}).join('');
+}
 function renderRoom(){
   syncOrder();
-  const list=S.order.map(byId),n=list.filter(inRoom).length,gaps=list.length-n;
-  const sc=$('#room .cards'),top=sc?sc.scrollTop:0;
-  $('#room').innerHTML=`<h3>部屋に出ている物 <small>${n}点</small>${gaps?` <button class="mini-btn" data-act="compact">すき間を詰める</button>`:''}</h3>`+(n?`<div class="cards">${list.map(o=>{
+  const list=S.order.map(byId),its=list.filter(inRoom),n=its.length,gaps=list.length-n,mob=MOB.matches;
+  const sc=$('#room .cards'),top=sc?sc.scrollTop:0,W=Math.max(200,($('#room').clientWidth||300)-(mob?16:30));
+  const[mt,mc]=MOOD(n),win=`<i class="win ${humid()?'humid':S.season==='夏'?'sum':'win'}"></i>`;
+  const plant=n?'':'<svg class="plant" viewBox="0 0 40 60" aria-hidden="true"><path class="pot" d="M11 44h18l-3 14H14z"/><path d="M20 44C20 31 10 27 5 19c8 0 14 8 15 16M20 44c0-14 8-21 15-27-9 0-14 9-15 18M20 44V20"/></svg>';
+  $('#room').innerHTML=`<div class="rpic${n?'':' clean'}">${win}${plant}<h3 class="rlab">${mob?'部屋の物':'部屋に出ている物'} <small>${n}点</small><span class="mood ${mc}">${mt}</span>${gaps?`<button class="mini-btn" data-act="compact">すき間を詰める</button>`:''}</h3>${pileHTML(its,W)}</div>`+(n?`<div class="cards">${list.map(o=>{
     if(!inRoom(o))return '<div class="card slot" aria-hidden="true"></div>';
     const[w,h]=size(o),held=o.loc.t==='hand';
-    return `<button class="card${held?' held':''}" data-id="${o.id}"${held?' aria-pressed="true"':''}><span class="sw s-${sk(o)}">${pic(o,20)}</span><span class="nm">${esc(o.name)}${o.cat==='box'?` <small>中${occ({t:'box',b:o.id}).length}点</small>`:''}</span><span class="meta">${o.old?'<i class="sb s-old">古</i>':''}${o.season==='通年'?'':`<i class="sb s-${sk(o)}">${o.season}</i>`}${w}×${h}</span></button>`}).join('')}</div>`:'<p class="note">部屋はすっきり。全部しまえています。</p>');
+    return `<button class="card${held?' held':''}" data-id="${o.id}"${held?' aria-pressed="true"':''}><span class="sw s-${sk(o)}">${pic(o,20)}</span><span class="nm">${esc(o.name)}${o.cat==='box'?` <small>中${occ({t:'box',b:o.id}).length}点</small>`:''}</span><span class="meta">${o.old?'<i class="sb s-old">古</i>':''}${o.season==='通年'?'':`<i class="sb s-${sk(o)}">${o.season}</i>`}${w}×${h}</span></button>`}).join('')}</div>`:(mob?'':'<p class="note">部屋はすっきり。全部しまえています。</p>'));
   const sc2=$('#room .cards');if(sc2)sc2.scrollTop=top;
 }
 function renderSide(){
   const st=stats(),c=comments(st);
   $('#score').innerHTML=`<h3>片付けの具合</h3>${meters(st)}${findSum()?`<p class="note">${findSum()}</p>`:''}${c.length?`<ul class="note">${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="note">きれいに片付いています。</p>'}`;
+  if(S.puz!=null){const p=PUZ[S.puz];$('#goals').innerHTML=`<h3>パズル${S.puz+1}：${esc(p.name)}</h3><p class="note">${esc(p.lead)}</p>${puzConds(st)}<div class="row"><button data-act="puzretry">やり直す</button><button data-act="puzlist">パズル一覧</button></div>`}else{
   const nx=S.ev.find(e=>!e.fired);
-  $('#goals').innerHTML=`<h3>目標と予定</h3>${S.goals.map(g=>{const e=S.ev[g];return `<div class="goal"><b>${esc(e.title)}</b><small>${fmtD(e.due)}まで（あと${e.due-S.day}日）</small><button data-act="done" data-g="${g}">できた！見てもらう</button></div>`}).join('')||'<p class="note">いまは目標なし。</p>'}<p class="note">次の予定：${nx?`${fmtD(nx.d)} ${esc(nx.title)}`:'なし'}</p>`;
+  $('#goals').innerHTML=`<h3>目標と予定</h3>${S.goals.map(g=>{const e=S.ev[g];return `<div class="goal"><b>${esc(e.title)}</b><small>${fmtD(e.due)}まで（あと${e.due-S.day}日）</small><button data-act="done" data-g="${g}">できた！見てもらう</button></div>`}).join('')||'<p class="note">いまは目標なし。</p>'}<p class="note">次の予定：${nx?`${fmtD(nx.d)} ${esc(nx.title)}`:'なし'}</p>`}
   $('#logv').innerHTML=`<h3>できごと</h3><ul class="log">${S.log.slice(0,8).map(l=>`<li><time>${dateOf(l.d).getMonth()+1}/${dateOf(l.d).getDate()} ${fmtT(l.m)}</time>${esc(l.s)}</li>`).join('')}</ul>`;
 }
-function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar();findBar()}
+function render(){if(!S)return;document.body.classList.toggle('puz',S.puz!=null);renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar();findBar()}
+
+/* ---- パズルの進め方 ---- */
+function puzCheck(st){const p=PUZ[S.puz],all=!st.out.length;return[all,all&&st.tidy===100&&(!p.use||st.use===100),all&&S.moves<=p.par]}
+function puzConds(st){
+  const p=PUZ[S.puz];st=st||stats();const c=puzCheck(st);
+  return `<ul class="pzc"><li class="${c[0]?'ok':''}">全部しまう${c[0]?'':`（あと${st.out.length}点）`}</li><li class="${c[1]?'ok':''}">きれい100%${p.use?'・使いやすさ100%':''}<small>（いま きれい${st.tidy}%${p.use?`・使いやすさ${st.use}%`:''}）</small></li><li class="${c[2]?'ok':''}">${p.par}手以内<small>（いま${S.moves}手。持ち直して置き直すと1手ふえる）</small></li></ul>`;
+}
+const pzsHTML=()=>{const b=puzBest();return `<div class="pzs">${PUZ.map((p,i)=>`<button class="pz-b" data-act="puz" data-i="${i}"><small>パズル${i+1}</small><b>${esc(p.name)}</b><span class="stars">${star(b[i]||0)}</span></button>`).join('')}</div>`};
+function puzListHTML(){return `<h2>パズル</h2><p class="note">1回3〜5分。決まった物を、決まった収納にしまう。★は「全部しまう」「きれい100%」「目安の手数以内」の3つ。日にち・時間・予算はなし。</p>${pzsHTML()}<div class="row"><button data-act="title">タイトルへ</button>${S&&!S.preview?'<button class="red" data-act="close">閉じる</button>':''}</div>`}
+function startPuz(i){
+  const p=PUZ[i];if(!p)return;
+  Q=[];$('#ov').hidden=true;clearInterval(findT);prevSt=null;pileSeen=new Set();
+  S={v:1,ck:'pz'+i,puz:i,moves:0,day:0,min:9*60,money:0,hangers:p.hangers||0,packs:0,hooks:0,season:p.season||'冬',items:[],nid:1,ev:[],goals:[],results:[],log:[],worked:{},hand:null,ended:false};
+  p.items.forEach(d=>S.items.push(mk(d)));(p.boxes||[]).forEach(k=>S.items.push(mkBox(k)));
+  undo=[];openBox=null;VIEW={};placeOff();render();
+  showModal(`<p class="evdate">パズル ${i+1} / ${PUZ.length}</p><h2>${esc(p.name)}</h2><p>${esc(p.lead)}</p>${puzConds()}<p class="note">しまう物（${S.items.length}点）：${S.items.map(o=>esc(o.name)).join('、')}</p><div class="row"><button class="red" data-act="close">はじめる</button></div>`);
+}
+function puzDone(){
+  if(!S||S.puz==null||stats().out.length||!$('#ov').hidden)return;
+  const p=PUZ[S.puz],st=stats(),c=puzCheck(st),n=c.filter(Boolean).length,best=puzBest();
+  if(n>(best[S.puz]||0)){best[S.puz]=n;try{localStorage.setItem(PKEY,JSON.stringify(best))}catch(e){}}
+  const nx=S.puz+1<PUZ.length,cm=comments(st);
+  showModal(`<p class="evdate">パズル ${S.puz+1} / ${PUZ.length}</p><h2>${esc(p.name)}：${n===3?'かんぺき！':'しまえた！'}</h2><p class="stars">${star(n)}</p>${puzConds(st)}${cm.length?`<ul class="note">${cm.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div class="row">${nx?`<button class="red" data-act="puz" data-i="${S.puz+1}">次のパズルへ</button>`:''}<button data-act="puz" data-i="${S.puz}">もう一度</button><button data-act="puzlist">パズル一覧</button><button data-act="close">${n<3?'置き直してみる':'眺める'}</button></div>`);
+}
 
 /* ---- 窓 ---- */
 function showModal(html,wide){Q.push({html,wide});if($('#ov').hidden)nextModal()}
@@ -1239,17 +1358,20 @@ function calHTML(){
   const rows=S.ev.map((e,i)=>{const r=S.results.find(x=>x.ev===i);const s=r?`<span class="stars" style="font-size:15px">${star(r.stars)}</span>`:S.goals.includes(i)?`取り組み中（${fmtD(e.due)}まで）`:e.fired?'済み':'予定';return `<tr><td>${fmtD(e.d)}</td><td>${esc(e.title)}</td><td>${s}</td></tr>`}).join('');
   return `<h2>2027年度のカレンダー</h2><p class="note">赤い数字は休みの日（9時から片付けられる）、平日は仕事のあと19時から23時まで。青い点は予定、色のついた日は片付けをした日。毎月1日に収納予算 ¥1,000。</p><div class="months">${months}</div><table class="evl">${rows}</table><div class="row"><button class="red" data-act="close">閉じる</button></div>`;
 }
-const HELP=`<ul class="help note"><li>部屋に出ている物を選んで持ち、収納の中をクリックして置きます（1回3分）。<b>R</b>で向き、<b>F</b>でたたむ／ハンガーにかける。</li><li>棚の物は下に支えが必要です。上に物が乗っている物は取れません。下の物の真ん中に乗っていないと、ぐらぐらして減点。</li><li>収納にも物にも奥行きがあります。奥行きの深い物は入らないことも。<b>T</b>で横向きにすると入ることがありますが、横幅を取り、引き出しは開けにくくなります。</li><li>ハンガーの服はパイプへ（ハンガー1本）。パイプの下の空いた所には、箱や鞄なども置けます。服の裾が下の物に当たると、しわになって減点です。物はどこに置いてもかまいませんが、「きれいさ」で見られます：小物がむき出し、書類が束のまま、重い物の下でつぶれた服、ぐらぐら不安定な積み方、3種類以上ごちゃまぜの箱は減点。鞄は100均のS字フックでパイプにつるせます。本は横に支えがないと倒れるので、ブックエンドや壁ぎわへ。6〜9月は湿気の季節。段ごとに除湿剤（約2か月で使い切り）を置かないと減点です。</li><li>箱に入れると奥行きまで使えるので、たくさん入ります。衣装ケースなど高さのある箱では、服を上に重ねられます（下の服は取り出しにくい）。物を持ったまま箱をクリックすると、空いた所に入ります。</li><li>今の季節の物は取り出しやすい所へ、季節外れの物は手の届きにくい所へ。それが「使いやすさ」になります。</li><li>朝、ときどき「さがしもの」が起きます（引っ越しの片付けが済んでから）。しまった場所を思い出してタップ。早く見つかって、取り出しやすい所（手前・上に物がない・箱のフタがすぐ開く）にあるほど◎。使った物は部屋に出るので、またしまいましょう。</li><li>100均は10〜22時。行って帰るのに2時間（20時までに出かける）。平日は19〜23時、休みの日は9〜23時が片付けの時間。</li><li>目標の日までに片付けると評価されます。早く終わったら「できた！見てもらう」。</li></ul>`;
+const HELP=`<ul class="help note"><li>部屋に出ている物を選んで持ち、収納の中をクリックして置きます（1回3分）。<b>R</b>で向き、<b>F</b>でたたむ／ハンガーにかける。</li><li>棚の物は下に支えが必要です。上に物が乗っている物は取れません。下の物の真ん中に乗っていないと、ぐらぐらして減点。</li><li>収納にも物にも奥行きがあります。奥行きの深い物は入らないことも。<b>T</b>で横向きにすると入ることがありますが、横幅を取り、引き出しは開けにくくなります。</li><li>ハンガーの服はパイプへ（ハンガー1本）。パイプの下の空いた所には、箱や鞄なども置けます。服の裾が下の物に当たると、しわになって減点です。物はどこに置いてもかまいませんが、「きれいさ」で見られます：小物がむき出し、書類が束のまま、重い物の下でつぶれた服、ぐらぐら不安定な積み方、3種類以上ごちゃまぜの箱は減点。鞄は100均のS字フックでパイプにつるせます。本は横に支えがないと倒れるので、ブックエンドや壁ぎわへ。6〜9月は湿気の季節。段ごとに除湿剤（約2か月で使い切り）を置かないと減点です。</li><li>箱に入れると奥行きまで使えるので、たくさん入ります。衣装ケースなど高さのある箱では、服を上に重ねられます（下の服は取り出しにくい）。物を持ったまま箱をクリックすると、空いた所に入ります。</li><li>今の季節の物は取り出しやすい所へ、季節外れの物は手の届きにくい所へ。それが「使いやすさ」になります。</li><li>朝、ときどき「さがしもの」が起きます（引っ越しの片付けが済んでから）。しまった場所を思い出してタップ。早く見つかって、取り出しやすい所（手前・上に物がない・箱のフタがすぐ開く）にあるほど◎。使った物は部屋に出るので、またしまいましょう。</li><li>100均は10〜22時。行って帰るのに2時間（20時までに出かける）。平日は19〜23時、休みの日は9〜23時が片付けの時間。</li><li>目標の日までに片付けると評価されます。早く終わったら「できた！見てもらう」。</li><li>パズル（タイトル画面）は1回3〜5分の短い面。決まった物を決まった収納にしまい、「全部しまう」「きれい100%」「目安の手数以内」で★3つ。日にち・時間・予算はありません。</li></ul>`;
 function titleHTML(){
   const sv=load();
   return `<div class="ttl"><h1>しまいごと</h1><p>限られた収納に、一年分の暮らしをしまう。100均で道具をそろえ、季節が変われば衣替え。どの収納で暮らしますか？</p></div>
-  <div class="picks">${Object.entries(CLOSETS).map(([k,c])=>`<button class="pick" data-act="new" data-k="${k}"><div class="mini">${c.zones.map(z=>`<i class="${z.type}" style="flex:${z.h}">${z.name}</i>`).join('')}</div><b>${c.name}</b><small>${c.desc}</small><small>しまう物 ${c.items.length}点・予算 ¥${c.money.toLocaleString()}</small></button>`).join('')}</div>
   ${sv&&!sv.ended?`<div class="row"><button class="red" data-act="cont">つづきから（${esc(CLOSETS[sv.ck].name)}・${fmtD(sv.day)}）</button></div>`:''}
+  <h3 class="tsec">パズル<small>1回3〜5分。決まった物を、決まった収納にきれいにしまう</small></h3>
+  ${pzsHTML()}
+  <h3 class="tsec">一年をすごす</h3>
+  <div class="picks">${Object.entries(CLOSETS).filter(([,c])=>c.puz==null).map(([k,c])=>`<button class="pick" data-act="new" data-k="${k}"><div class="mini">${c.zones.map(z=>`<i class="${z.type}" style="flex:${z.h}">${z.name}</i>`).join('')}</div><b>${c.name}</b><small>${c.desc}</small><small>しまう物 ${c.items.length}点・予算 ¥${c.money.toLocaleString()}</small></button>`).join('')}</div>
   <details><summary>遊び方</summary>${HELP}</details>
   <p class="copy">© 2026 tenfivetwo</p>`;
 }
 function freshState(k){const c=CLOSETS[k];return{v:1,ck:k,day:0,min:startMin(0),money:c.money,hangers:c.hangers,packs:0,hooks:0,season:'冬',items:[],nid:1,ev:buildEvents(k),goals:[],results:[],log:[],worked:{},hand:null,ended:false}}
-function newGame(k){Q=[];$('#ov').hidden=true;clearInterval(findT);prevSt=null;S=freshState(k);undo=[];openBox=null;VIEW={};fireDue();save();render()}
+function newGame(k){Q=[];$('#ov').hidden=true;clearInterval(findT);prevSt=null;pileSeen=new Set();S=freshState(k);undo=[];openBox=null;VIEW={};fireDue();save();render()}
 
 /* ---- 入力 ---- */
 const GAME=['hook','shop','buy','undo','skip','skipYes','sleep','sleepYes','rot','turn','fold','comp','toss','down','peek','holdbox','done'];
@@ -1259,10 +1381,13 @@ function onAct(a,el){
   if(S&&S.find&&S.find.on&&!['findgive','closebox','lay','close','status','menu','sound'].includes(a)){tip(`いまは「${byId(S.find.id).name}」をさがしています`);return}
   switch(a){
     case'new':newGame(el.dataset.k);break;
-    case'cont':{const s=load();if(s){S=s;undo=[];openBox=null;Q=[];closeModal();render();if(S.find){if(S.find.on){S.find.t0=Date.now();clearInterval(findT);findT=setInterval(findTick,200)}else findAsk()}}break}
+    case'cont':{const s=load();if(s){S=s;pileSeen=new Set();undo=[];openBox=null;Q=[];closeModal();render();if(S.find){if(S.find.on){S.find.t0=Date.now();clearInterval(findT);findT=setInterval(findTick,200)}else findAsk()}}break}
     case'close':closeModal();break;
     case'title':Q=[];closeModal();showModal(titleHTML(),true);break;
-    case'menu':showModal(`<h2>メニュー</h2>${HELP}<div class="row"><button data-act="sound">音：${sndOn()?'入':'切'}</button><button data-act="restart">はじめから</button><button class="red" data-act="close">閉じる</button></div>`);break;
+    case'menu':showModal(`<h2>メニュー</h2>${HELP}<div class="row"><button data-act="sound">音：${sndOn()?'入':'切'}</button>${S&&S.puz!=null?'<button data-act="puzretry">やり直す</button><button data-act="title">タイトルへ</button>':'<button data-act="puzlist">パズル</button><button data-act="restart">はじめから</button>'}<button class="red" data-act="close">閉じる</button></div>`);break;
+    case'puz':startPuz(+el.dataset.i);break;
+    case'puzlist':Q=[];closeModal();showModal(puzListHTML(),true);break;
+    case'puzretry':if(S.puz!=null)startPuz(S.puz);break;
     case'restart':closeModal();showModal(`<h2>はじめから遊びますか？</h2><p>いまの記録（${esc(CL().name)}・${fmtD(S.day)}）は消えます。</p><div class="row"><button class="red" data-act="title">はじめから</button><button data-act="close">やめる</button></div>`);break;
     case'shop':cart={};showModal(shopHTML());break;
     case'cart+':cart[el.dataset.k]=(cart[el.dataset.k]||0)+1;$('#md').innerHTML=shopHTML();break;
@@ -1302,7 +1427,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(a){onAct(a.dataset.act,a);return}
   if(!S||!$('#ov').hidden)return;
   if(S.find&&S.find.on){findClick(e);return}
-  const card=e.target.closest('.card[data-id]');
+  const card=e.target.closest('.card[data-id],.pi[data-id]');
   if(card){if(S.preview){showModal(titleHTML(),true);return}const o=byId(card.dataset.id);if(S.hand===o.id){putDown();return}hold(o);if(o.cat==='box'&&!MOB.matches){openBox=o.id;render()}return}
   const g=e.target.closest('.grid');if(g){if(S.preview){showModal(titleHTML(),true);return}if(S.ended){final();return}gridClick(e,g)}
 });
