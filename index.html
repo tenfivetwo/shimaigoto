@@ -224,6 +224,33 @@ body{touch-action:manipulation}
 .stsheet h3{margin:14px 0 6px;font-size:16px}.stsheet h3:first-child{margin-top:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .copy{margin:14px 0 0;text-align:center;font-size:11px;color:var(--mute)}
+/* さがしもの（取り出す場面） */
+#findbar{display:none}
+body.finding #findbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,96vw);z-index:9;background:var(--bg);padding:6px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#findbar .fb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;background:#fff3c4;color:#5a4300;border:2px solid #e0b100;font-weight:700;overflow:hidden}
+#findbar .fb b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#findbar .fb .sec{font-variant-numeric:tabular-nums;font-size:18px}
+#findbar .fb.hurry{background:#ffd9d6;border-color:var(--red);color:#8a1f18}
+body.finding #room .card{opacity:.55}
+body.finding .it{cursor:zoom-in}
+.ask{font-size:19px;font-weight:700;line-height:1.5}
+.findpic{display:flex;align-items:center;gap:10px;margin:6px 0}
+.grade{font-size:44px;line-height:1;margin:2px 0 4px}
+.costs{margin:6px 0;padding-left:1.2em}.costs li{margin:2px 0}.costs b{color:var(--red)}
+/* 置いたときの気持ちよさ：ことんと収まる・きらっと光る・きれいさの目盛り・全部しまえたら紙吹雪 */
+.it.pop{animation:pop .32s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{0%{translate:0 -45%;scale:1.1;opacity:.35}65%{translate:0 4%;scale:.97;opacity:1}100%{translate:0;scale:1}}
+.spark{position:absolute;z-index:6;pointer-events:none}
+.spark b{position:absolute;left:50%;top:50%;color:#f2b600;font-size:14px;text-shadow:0 0 4px #fff;animation:spark .65s ease-out forwards}
+.spark b:nth-child(1){--dx:-22px;--dy:-18px}.spark b:nth-child(2){--dx:22px;--dy:-20px}.spark b:nth-child(3){--dx:-18px;--dy:16px}.spark b:nth-child(4){--dx:20px;--dy:14px}.spark b:nth-child(5){--dx:0px;--dy:-28px}
+@keyframes spark{0%{translate:-50% -50%;scale:.3;opacity:1}100%{translate:calc(-50% + var(--dx)) calc(-50% + var(--dy));scale:1.1;opacity:0}}
+#hTidy b{font-variant-numeric:tabular-nums}
+#hTidy.up{animation:up .7s}#hTidy.down{animation:down .7s}
+@keyframes up{0%{background:#3fcf86;color:#fff;scale:1.12}100%{scale:1}}
+@keyframes down{0%{background:var(--red);color:#fff}100%{}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{0%{translate:0 0;rotate:0deg;opacity:1}100%{translate:var(--x) 105vh;rotate:var(--r);opacity:.9}}
 /* 指で置くときのボタン列 */
 #placebar{display:none}
 body.placing #placebar{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr)) 2.4fr;gap:4px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,96vw);z-index:9;background:var(--bg);padding:6px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
@@ -231,7 +258,7 @@ body.placing #placebar{display:grid;grid-template-columns:1.3fr repeat(4,minmax(
 #placebar .go{background:#2f9a60;border-color:#2f9a60;color:#fff;font-weight:700}
 #placebar .go:disabled{background:var(--allb);border-color:var(--edge);color:var(--mute);cursor:default}
 body.holding .grid{touch-action:none}
-@media(max-width:860px){body.placing .tools{display:none}body.placing #placebar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}}
+@media(max-width:860px){body.finding .tools,body.finding #placebar{display:none!important}body.finding #findbar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}body.finding #findbar .fb,body.finding #findbar button{min-height:42px}body.placing .tools{display:none}body.placing #placebar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}}
 /* ホーム画面のアプリ（iPhone）で、横向きのときノッチに隠れないように */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media(max-width:860px){#stage,#dock,#boxv{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}}
@@ -241,7 +268,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 <header class="top">
   <div class="brand">しまいごと</div>
   <div class="date"><b id="hDate"></b><span id="hTime"></span><small id="hOff"></small></div>
-  <div class="chips"><span class="chip" id="hSeason"></span><span class="chip" id="hMoney"></span><span class="chip" id="hHanger"></span><span class="chip" id="hPack"></span><span class="chip" id="hHook"></span></div>
+  <div class="chips"><span class="chip" id="hTidy"></span><span class="chip" id="hSeason"></span><span class="chip" id="hMoney"></span><span class="chip" id="hHanger"></span><span class="chip" id="hPack"></span><span class="chip" id="hHook"></span></div>
   <div class="btns">
     <button data-act="cal">カレンダー</button>
     <button data-act="shop" class="red">100均へ</button>
@@ -266,6 +293,10 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
         <button data-act="sleep">寝る</button>
         <button data-act="status">具合</button>
         <button data-act="menu">…</button>
+      </nav>
+      <nav id="findbar" aria-label="さがしもの">
+        <button data-act="findgive">あきらめる</button>
+        <div class="fb" id="fbBox"><span id="fbPic"></span><b id="fbName"></b><span class="sec" id="fbSec"></span></div>
       </nav>
       <nav id="placebar" aria-label="置く">
         <button data-act="placeoff">やめる</button>
@@ -767,7 +798,32 @@ function judge(g){
   S.goals=S.goals.filter(x=>x!==g);
   log(`「${e.title}」の結果 ${star(stars)}`);
   const c=comments(st);
-  showModal(`<h2>${esc(e.title)}の結果</h2><p class="stars">${star(stars)}</p>${meters(st)}<ul class="note">${c.length?c.map(x=>`<li>${x}</li>`).join(''):'<li>文句なし。きれいに片付いています。</li>'}</ul><div class="row"><button class="red" data-act="close">つづける</button></div>`);
+  showModal(`<h2>${esc(e.title)}の結果</h2><p class="stars">${star(stars)}</p>${meters(st)}${findSum()?`<p class="note">${findSum()}</p>`:''}<ul class="note">${c.length?c.map(x=>`<li>${x}</li>`).join(''):'<li>文句なし。きれいに片付いています。</li>'}</ul><div class="row"><button class="red" data-act="close">つづける</button></div>`);
+}
+
+/* ---- 音（その場で合成。ファイルは使わない。メニューで切れる） ---- */
+let AC=null;const sndOn=()=>{try{return localStorage.getItem('shimaigoto-sound')!=='0'}catch(e){return true}};
+function tone(t0,f1,f2,dur,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.02)}
+function sfx(k){
+  if(!sndOn())return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.01;
+    if(k==='pick')tone(t,520,760,.06,'sine',.08);
+    if(k==='put'||k==='nice'||k==='bad')tone(t,240,110,.13,'sine',.28);
+    if(k==='nice'){tone(t+.06,1319,1319,.12,'triangle',.07);tone(t+.13,1976,1976,.2,'triangle',.06)}
+    if(k==='bad')tone(t+.08,190,150,.16,'square',.035);
+    if(k==='open')tone(t,330,420,.08,'triangle',.08);
+    if(k==='miss')[392,330,262].forEach((f,i)=>tone(t+i*.11,f,f*.98,.14,'triangle',.07));
+    if(k==='found')[784,1047].forEach((f,i)=>tone(t+i*.09,f,f,.16,'triangle',.08));
+    if(k==='fanfare')[523,659,784,1047,1319].forEach((f,i)=>tone(t+i*.09,f,f,i===4?.45:.14,'triangle',.08));
+  }catch(e){}
+}
+let justPut=null,prevSt=null;
+function spark(id){requestAnimationFrame(()=>{const el=document.querySelector(`.it[data-id="${id}"]`);if(!el||!el.parentNode)return;const s=document.createElement('div');s.className='spark';s.style.cssText=`left:${el.offsetLeft}px;top:${el.offsetTop}px;width:${el.offsetWidth}px;height:${el.offsetHeight}px`;s.innerHTML='<b>✦</b><b>✦</b><b>✧</b><b>✦</b><b>✧</b>';el.parentNode.appendChild(s);setTimeout(()=>s.remove(),750)})}
+function celebrate(msg){
+  sfx('fanfare');const c=document.createElement('div');c.className='confetti';const col=['#e0473f','#3d95d8','#f2b600','#2f9a60','#b0405f','#b88a5c'];
+  for(let i=0;i<36;i++){const e=document.createElement('i');e.style.cssText=`left:${Math.random()*100}%;background:${col[i%col.length]};animation-delay:${Math.random()*.4}s;--x:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*900}deg`;c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2300);
+  const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3600);
 }
 
 /* ---- 時間と日にち ---- */
@@ -805,8 +861,124 @@ function step(){
 function final(){
   S.ended=true;save();
   const avg=S.results.length?S.results.reduce((a,r)=>a+r.stars,0)/S.results.length:0;
-  showModal(`<h2>一年おつかれさまでした</h2><p>${esc(CL().name)}で過ごした一年の結果です。</p><table class="evl">${S.results.map(r=>`<tr><td>${fmtD(r.day)}</td><td>${esc(r.title)}</td><td class="stars" style="font-size:16px">${star(r.stars)}</td><td>しまえた ${r.place}%・使いやすさ ${r.use}%${r.tidy!=null?`・きれいさ ${r.tidy}%`:''}</td></tr>`).join('')}</table><p class="stars">平均 ${avg.toFixed(1)} / 3</p><div class="row"><button class="red" data-act="title">別の収納で遊ぶ</button><button data-act="close">片付いた収納を眺める</button></div>`,true);
+  showModal(`<h2>一年おつかれさまでした</h2><p>${esc(CL().name)}で過ごした一年の結果です。</p><table class="evl">${S.results.map(r=>`<tr><td>${fmtD(r.day)}</td><td>${esc(r.title)}</td><td class="stars" style="font-size:16px">${star(r.stars)}</td><td>しまえた ${r.place}%・使いやすさ ${r.use}%${r.tidy!=null?`・きれいさ ${r.tidy}%`:''}</td></tr>`).join('')}</table><p class="stars">平均 ${avg.toFixed(1)} / 3</p>${findSum()?`<p>${findSum()}</p>`:''}<div class="row"><button class="red" data-act="title">別の収納で遊ぶ</button><button data-act="close">片付いた収納を眺める</button></div>`,true);
 }
+
+/* ---- さがしもの（取り出す場面）：朝、暮らしの中で物が要る。しまった場所を思い出してタップ。
+   見つけるまでの秒数と、取り出す手間（奥・上に物・踏み台など）で ◎○△ ---- */
+const FIND_LIMIT=40;
+const FINDS=[
+  [['喪服','礼服','数珠'],'急なお通夜の知らせ。${n}がすぐ要る！'],
+  [['ネクタイ'],'急に取引先へ行くことに。${n}を締めて出かけたい'],
+  [['ハンカチ'],'出かける前に気づいた。${n}がない！'],
+  [['厚手の靴下'],'底冷えする朝。${n}をはきたい'],[['靴下'],'洗い替えが切れた。${n}を出して'],
+  [['ベルト'],'ズボンがゆるい。${n}はどこ？'],[['手袋'],'冷え込む朝。${n}をして出かけたい'],
+  [['マフラー','ストール'],'風が冷たい。${n}を巻いていこう'],[['ニット帽'],'雪の予報。${n}をかぶっていこう'],
+  [['サングラス'],'日差しが強い。${n}を持っていこう'],[['日傘','傘'],'今日は${n}が要りそう'],
+  [['水着'],'友だちとプールへ。${n}はどこ？'],[['浴衣'],'花火大会の日！${n}を出して'],
+  [['スーツケース'],'急な出張が決まった。${n}を出して荷造りしたい'],[['リュック'],'週末のハイキング。${n}を出そう'],
+  [['保証書'],'家電が壊れた！${n}を探して修理に出したい'],[['説明書'],'家電の使い方が分からない。${n}を見たい'],
+  [['契約書'],'更新の手続き。${n}が要る'],[['年金手帳','保険証','通帳','パスポート'],'役所の手続き。${n}が要る'],
+  [['確定申告','領収書','源泉','明細'],'書類の提出日。${n}を出したい'],
+  [['充電器'],'スマホの電池が切れそう。${n}はどこ？'],[['延長コード','電源コード','ケーブル'],'コードが届かない。${n}を出して'],
+  [['パジャマ'],'お泊まりに行く。${n}を持っていこう'],[['図鑑'],'調べもの。${n}を見たい'],[['漫画','文庫本','単行本','本'],'通勤電車で${n}を読みたい'],
+  [['布団','毛布','タオルケット','枕'],'お客さんが泊まりに来る！${n}を出して'],
+  [['扇風機','サーキュレーター'],'急に暑くなった！${n}を出そう'],[['ヒーター','こたつ','電気毛布','ストーブ'],'冷え込んだ夜。${n}を出したい'],
+  [['コート','ダウン','ジャンパー'],'今日は冷える。${n}を着ていこう'],
+  [['ワイシャツ','ブラウス','スラックス','ジャケット','スーツ'],'大事な打ち合わせ。${n}を着ていこう'],
+];
+const FIND_CAT={cloth:'今日は${n}を着ていこう',small:'${n}が要る！どこにしまったっけ？',bag:'今日は${n}で出かけたい',doc:'手続きで${n}が要る',book:'${n}を読み返したい',big:'${n}を出したい'};
+function findText(o){const f=FINDS.find(([ws])=>has(o.name,...ws));return(f?f[1]:FIND_CAT[o.cat]||'${n}が要る！').replace('${n}',`「${o.name}」`)}
+function maybeFind(){
+  if(!S||S.preview||S.ended||S.find)return;
+  if(!S.results.length&&S.day<=dayOf(4,11))return;
+  if(Math.random()>.55)return;
+  const recent=new Set((S.finds||[]).slice(-6).map(f=>f.name));
+  const c=S.items.filter(o=>o.cat!=='box'&&o.cat!=='tool'&&!o.old&&accOf(o)>0&&!recent.has(o.name)&&(rel(o)!=='off'||Math.random()<.15));
+  if(!c.length)return;
+  const o=c[Math.floor(Math.random()*c.length)];
+  S.find={id:o.id,text:findText(o),on:false};findAsk();
+}
+function findAsk(){
+  const o=byId(S.find.id);if(!o){S.find=null;return}
+  showModal(`<p class="evdate">${fmtD(S.day)}　${isOff(S.day)?'休みの日の朝':'朝 7:40、出かける前'}</p><h2>さがしもの</h2><p class="ask">${esc(S.find.text)}</p><div class="findpic"><span class="sw s-${sk(o)}">${pic(o,40)}</span><b>${esc(o.name)}</b></div><p class="note">どこにしまったか思い出して、収納の中の「${esc(o.name)}」をタップ（箱の中なら、箱をタップして開ける。奥の物は「奥」に切り替える）。${FIND_LIMIT}秒以内に。早く見つかって、取り出しやすい所にあるほど◎。</p><div class="row"><button class="red" data-act="findgo">さがす！</button></div>`);
+}
+let findT=null;
+function findGo(){
+  if(!S.find)return;closeModal();
+  if(S.hand){const h=byId(S.hand);h.loc={t:'room'};S.hand=null}
+  placeOff();openBox=null;S.find.on=true;S.find.t0=Date.now();save();render();
+  clearInterval(findT);findT=setInterval(findTick,200);findTick();
+}
+function findTick(){
+  if(!S||!S.find||!S.find.on){clearInterval(findT);return}
+  if(!$('#ov').hidden){S.find.t0+=200;return}
+  const left=Math.max(0,FIND_LIMIT-(Date.now()-S.find.t0)/1000);
+  $('#fbSec').textContent=Math.ceil(left)+'秒';$('#fbBox').classList.toggle('hurry',left<10);
+  if(left<=0)findEnd(null);
+}
+function findBar(){
+  const on=!!(S&&S.find&&S.find.on);document.body.classList.toggle('finding',on);if(!on)return;
+  const o=byId(S.find.id);$('#fbPic').innerHTML=o?pic(o,22):'';$('#fbName').textContent=o?`「${o.name}」をさがす`:'';
+}
+function pullCost(o){
+  /* 取り出す手間（分）。見つけた場所から順に、どかす物・開ける箱・踏み台などを数える */
+  const r=[];if(o.loc.t==='room')return[{t:'部屋に出しっぱなしの物の山から探した',m:4}];
+  const z=Z(zoneOf(o));
+  if(z.acc===1)r.push({t:`${z.name}は手が届きにくい（踏み台を出した）`,m:3});else if(z.acc===2)r.push({t:`${z.name}はかがんで取る`,m:1});
+  let cur=o;
+  while(cur.loc.t==='box'){
+    const b=byId(cur.loc.b);
+    if(inBack(cur))r.push({t:`「${b.name}」の奥から出した`,m:1});
+    const ct=coverTop(cur);if(ct)r.push({t:`上に重なった「${ct.name}」をどかした`,m:2});
+    const lb=lidBlocked(b);if(lb)r.push({t:`フタの上の「${lb.name}」をどかした`,m:3});
+    if(b.turn&&BOX[b.kind].open==='drawer')r.push({t:`横向きの「${b.name}」は引き出しにくい`,m:2});
+    cur=b;
+  }
+  if(cur.loc.t==='zone'){
+    if(lay(cur)==='b'){const q=rect(cur),fo=frontOver(cur.loc.z,q.x,q.y,q.w,q.h,cur);r.push(fo?{t:`手前の「${fo.name}」をどかして奥から`,m:3}:{t:'奥から出した',m:1})}
+    if(drawerBack(cur))r.push({t:'引き出しの奥から出した',m:1});
+    const bl=blockers(cur);if(bl.length)r.push({t:`上に乗った「${bl[0].name}」をどかした`,m:2});
+  }
+  return r;
+}
+function settleZone(zk){
+  /* 下の物を抜いたら、上に乗っていた物を下ろす */
+  const z=Z(zk);if(!z||!z.grav)return;let moved=true,n=0;
+  while(moved&&n++<40){moved=false;for(const o of occ({t:'zone',z:zk})){if(hangIn(o))continue;const[w,h]=rsz(o),l={t:'zone',z:zk,d:lay(o)};
+    if(o.loc.y+h<z.h&&!supported(o,o.loc,o.loc.x,o.loc.y,w,h)&&!hit(o,l,o.loc.x,o.loc.y+1,w,h)){o.loc.y++;moved=true}}}
+}
+function settleBox(b,gone){
+  const ps=occ({t:'box',b:b.id}).filter(p=>p!==gone).sort((a,c)=>(a.loc.lv||0)-(c.loc.lv||0)),done=[];
+  for(const p of ps){if(p.loc.lv){const below=done.filter(q=>over(rect(p),rect(q)));p.loc.lv=Math.max(0,...below.map(q=>(q.loc.lv||0)+thick(q)))}done.push(p)}
+}
+function findGot(o){
+  const secs=Math.round((Date.now()-S.find.t0)/100)/10,costs=pullCost(o),min=costs.reduce((a,c)=>a+c.m,0),from=o.loc.t==='room'?'部屋':where(o.loc);
+  const loss=Math.round(secs/4)+min,g=loss<=3?0:loss<=8?1:2;
+  if(o.loc.t==='box'){const b=byId(o.loc.b);settleBox(b,o)}
+  const zk=o.loc.t==='zone'?o.loc.z:null;
+  o.loc={t:'room'};if(zk)settleZone(zk);
+  findEnd({o,secs,costs,min,from,g});
+}
+function findEnd(res){
+  clearInterval(findT);const o=byId(S.find.id);
+  const G=[{i:'◎',t:'さっと出せた！',n:'よく使う物を、取り出しやすい所にしまえていました。'},{i:'○',t:'少し手間取った',n:'もっと手前・取り出しやすい段・上に何も乗っていない所なら、さっと出せます。'},{i:'△',t:'バタバタ…遅れそう',n:'よく使う物は「取り出しやすい」段の手前へ。箱の中で下にしたり、フタの上に物を乗せたりしない。'},{i:'✕',t:'見つからなかった…',n:'あきらめて出かけた。どこにしまったか分かる片付け方にしよう。'}];
+  const g=res?res.g:3,k=G[g];
+  (S.finds=S.finds||[]).push({d:S.day,name:o?o.name:'',g,secs:res?res.secs:null,min:res?res.min:null});
+  log(`さがしもの「${o?o.name:''}」${k.i}`);
+  S.find=null;openBox=null;save();render();sfx(g<=1?'found':'miss');
+  if(g===0)celebrate(`「${o.name}」をさっと出せた！`);
+  showModal(`<p class="grade">${k.i}</p><h2>${k.t}</h2>${res?`<p>「${esc(o.name)}」を${esc(res.from)}から出した。</p><ul class="costs"><li>見つけるまで <b>${res.secs}秒</b></li>${res.costs.map(c=>`<li>${esc(c.t)} <b>+${c.m}分</b></li>`).join('')}${res.costs.length?'':'<li>すぐ手に取れた <b>+0分</b></li>'}</ul>`:''}<p class="note">${k.n}${res?`使った「${esc(o.name)}」は部屋に出ています。あとでしまおう。`:''}</p><div class="row"><button class="red" data-act="close">つづける</button></div>`);
+}
+function findClick(e){
+  const T=byId(S.find.id),card=e.target.closest('.card[data-id]'),itEl=e.target.closest('.it[data-id]');
+  const o=card?byId(card.dataset.id):itEl?byId(itEl.dataset.id):null;if(!o)return;
+  if(o===T){findGot(o);return}
+  if(o.cat==='box'&&!card){openBox=o.id;sfx('open');render();tip(`「${o.name}」を開けた`);return}
+  sfx('bad');tip(`それは「${o.name}」。さがしているのは「${T.name}」`);
+  if(itEl){itEl.classList.remove('shake');void itEl.offsetWidth;itEl.classList.add('shake')}
+}
+const findSum=()=>{const f=S.finds||[];if(!f.length)return'';const c=[0,0,0,0];f.forEach(x=>c[x.g]++);return `さがしもの ◎${c[0]}・○${c[1]}・△${c[2]}・✕${c[3]}`};
 
 /* ---- 操作 ---- */
 function hold(o){
@@ -818,24 +990,28 @@ function hold(o){
   if(o.loc.t==='zone'&&lay(o)==='b'){const r=rect(o),fo=frontOver(o.loc.z,r.x,r.y,r.w,r.h,o);if(fo){save();render();warn(`手前に「${fo.name}」があって取れません。先に手前をどかしましょう`,fo.id);return}}
   const bl=blockers(o);
   if(bl.length){save();render();warn(`上に「${bl[0].name}」が乗っているので取れません`,o.id);return}
-  o.from=o.loc.t;o.loc={t:'hand'};S.hand=o.id;tip(`「${o.name}」を持った。置きたい所をクリック`);save();render();
+  sfx('pick');o.from=o.loc.t;o.loc={t:'hand'};S.hand=o.id;tip(`「${o.name}」を持った。置きたい所をクリック`);save();render();
 }
 function placeAt(it,t){
-  const r=check(it,t);if(!r.ok){warn(r.why);return false}
-  const pre=crushSet();
-  return act(3,()=>{
+  const r=check(it,t);if(!r.ok){warn(r.why);sfx('bad');return false}
+  const pre=crushSet(),outBefore=stats().out.length;let clean=true;
+  const done=act(3,()=>{justPut=it.id;
     if(t.t==='zone'&&Z(t.z).type==='pipe'&&hg(it)){if(it.cat==='cloth'&&!it.hasHanger){S.hangers--;it.hasHanger=true}if(it.cat==='bag'&&!it.hasHook){S.hooks=(S.hooks||0)-1;it.hasHook=true}}
     it.loc=locFrom(it,t,r);
     if(S.hand===it.id)S.hand=null;
     if(isDry(it)&&it.loc.t==='zone'&&it.since==null)it.since=S.day;
     const wo=wrinkleAt(it,it.loc,...Object.values(rect(it)));
     const nc=S.items.filter(o=>crushed(o)&&!pre.has(o.id)),un=unstable(it);
+    clean=!(standing(it)&&fallen(it))&&!wo&&!nc.length&&!un;
     if(standing(it)&&fallen(it))warn(`置いたけれど、横に支えがないので「${it.name}」が倒れました（減点）。ブックエンドや壁ぎわへ`);
     else if(wo)warn(`しまったけれど、${asHang(it,it.loc)?`「${it.name}」の裾が「${wo.name}」`:`「${wo.name}」の裾が「${it.name}」`}に当たって、しわになります（減点）`);
     else if(nc.length)warn(`「${nc[0].name}」の上に重い物が乗って、つぶれます（減点）`,nc[0].id);
     else if(un)warn(`「${it.name}」はぐらぐらして不安定です（減点）。下の物の真ん中に乗せましょう`,it.id);
     else tip(`「${it.name}」を${where(it.loc)}に${it.loc.lv?`重ねて（${it.loc.lv+1}段目）`:''}しまった（3分）`);
   });
+  justPut=null;
+  if(done){sfx(clean?'nice':'bad');if(clean)spark(it.id);if(outBefore>0&&!stats().out.length)celebrate('部屋に出ている物がゼロに！ すっきり片付いた')}
+  return done;
 }
 function boxFit(it,box){
   const bd=BOX[box.kind],orig=it.rot;
@@ -946,6 +1122,7 @@ function itemHTML(o,c,pipe,extra){
   const lv=o.loc.t==='box'?o.loc.lv||0:0;if(lv)label+=`<small>${lv+1}段目</small>`;
   const relN={all:'一年中使う',on:'今の季節に使う',off:'季節外れ'}[rel(o)];
   const wrk=pipe&&wrinkled(o);if(wrk)label+='<small>しわ</small>';const fal=fallen(o);if(fal)label+='<small>倒れ</small>';
+  if(o.id===justPut)extra=(extra||'')+' pop';
   const crs=crushed(o);if(crs)label+='<small>つぶれ</small>';const uns=unstable(o);if(uns)label+='<small>ぐらつき</small>';if(o.turn&&turnable(o)&&o.loc.t==='zone')label+='<small>横向き</small>';if(o.cat==='box'&&mixed(o))label+='<small>ごちゃまぜ</small>';
   const bo=o.cat==='box'?' b-'+BOX[o.kind].open:o.cat==='tool'?' k-'+o.kind+(isDry(o)&&dryLeft(o)<=0?' spent':''):'';
   if(isDry(o)&&o.loc.t==='zone')label+=dryLeft(o)>0?`<small>あと${dryLeft(o)}日</small>`:'<small>使い切り</small>';
@@ -956,6 +1133,9 @@ function renderTop(){
   const t=dateOf(S.day);
   $('#hDate').textContent=`${t.getFullYear()}年${fmtD(S.day)}`;$('#hTime').textContent=fmtT(S.min);$('#hOff').textContent=isOff(S.day)?'休みの日':'仕事のあと';
   $('#hSeason').textContent=`${S.season}物の季節${humid()?'・湿気の季節':''}`;$('#hMoney').textContent=`予算 ¥${S.money.toLocaleString()}`;$('#hHanger').textContent=`ハンガー ${S.hangers}本`;$('#hHook').textContent=`S字フック ${S.hooks||0}個`;$('#hPack').textContent=`圧縮袋 ${S.packs}枚`;
+  {const st=stats(),el=$('#hTidy');el.innerHTML=`しまえた <b>${st.place}%</b>・きれい <b>${st.tidy}%</b>`;
+    if(prevSt&&prevSt.ck===S.ck&&(st.place!==prevSt.place||st.tidy!==prevSt.tidy)){const up=st.place+st.tidy>prevSt.place+prevSt.tidy;el.classList.remove('up','down');void el.offsetWidth;el.classList.add(up?'up':'down')}
+    prevSt={ck:S.ck,place:st.place,tidy:st.tidy}}
   const s0=startMin(S.day);$('#dayfill').style.width=Math.max(0,Math.min(100,(S.min-s0)/(END-s0)*100))+'%';
   $('.daybar').style.top=$('.top').offsetHeight+'px';
 }
@@ -1030,12 +1210,12 @@ function renderRoom(){
 }
 function renderSide(){
   const st=stats(),c=comments(st);
-  $('#score').innerHTML=`<h3>片付けの具合</h3>${meters(st)}${c.length?`<ul class="note">${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="note">きれいに片付いています。</p>'}`;
+  $('#score').innerHTML=`<h3>片付けの具合</h3>${meters(st)}${findSum()?`<p class="note">${findSum()}</p>`:''}${c.length?`<ul class="note">${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="note">きれいに片付いています。</p>'}`;
   const nx=S.ev.find(e=>!e.fired);
   $('#goals').innerHTML=`<h3>目標と予定</h3>${S.goals.map(g=>{const e=S.ev[g];return `<div class="goal"><b>${esc(e.title)}</b><small>${fmtD(e.due)}まで（あと${e.due-S.day}日）</small><button data-act="done" data-g="${g}">できた！見てもらう</button></div>`}).join('')||'<p class="note">いまは目標なし。</p>'}<p class="note">次の予定：${nx?`${fmtD(nx.d)} ${esc(nx.title)}`:'なし'}</p>`;
   $('#logv').innerHTML=`<h3>できごと</h3><ul class="log">${S.log.slice(0,8).map(l=>`<li><time>${dateOf(l.d).getMonth()+1}/${dateOf(l.d).getDate()} ${fmtT(l.m)}</time>${esc(l.s)}</li>`).join('')}</ul>`;
 }
-function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar()}
+function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar();findBar()}
 
 /* ---- 窓 ---- */
 function showModal(html,wide){Q.push({html,wide});if($('#ov').hidden)nextModal()}
@@ -1059,7 +1239,7 @@ function calHTML(){
   const rows=S.ev.map((e,i)=>{const r=S.results.find(x=>x.ev===i);const s=r?`<span class="stars" style="font-size:15px">${star(r.stars)}</span>`:S.goals.includes(i)?`取り組み中（${fmtD(e.due)}まで）`:e.fired?'済み':'予定';return `<tr><td>${fmtD(e.d)}</td><td>${esc(e.title)}</td><td>${s}</td></tr>`}).join('');
   return `<h2>2027年度のカレンダー</h2><p class="note">赤い数字は休みの日（9時から片付けられる）、平日は仕事のあと19時から23時まで。青い点は予定、色のついた日は片付けをした日。毎月1日に収納予算 ¥1,000。</p><div class="months">${months}</div><table class="evl">${rows}</table><div class="row"><button class="red" data-act="close">閉じる</button></div>`;
 }
-const HELP=`<ul class="help note"><li>部屋に出ている物を選んで持ち、収納の中をクリックして置きます（1回3分）。<b>R</b>で向き、<b>F</b>でたたむ／ハンガーにかける。</li><li>棚の物は下に支えが必要です。上に物が乗っている物は取れません。下の物の真ん中に乗っていないと、ぐらぐらして減点。</li><li>収納にも物にも奥行きがあります。奥行きの深い物は入らないことも。<b>T</b>で横向きにすると入ることがありますが、横幅を取り、引き出しは開けにくくなります。</li><li>ハンガーの服はパイプへ（ハンガー1本）。パイプの下の空いた所には、箱や鞄なども置けます。服の裾が下の物に当たると、しわになって減点です。物はどこに置いてもかまいませんが、「きれいさ」で見られます：小物がむき出し、書類が束のまま、重い物の下でつぶれた服、ぐらぐら不安定な積み方、3種類以上ごちゃまぜの箱は減点。鞄は100均のS字フックでパイプにつるせます。本は横に支えがないと倒れるので、ブックエンドや壁ぎわへ。6〜9月は湿気の季節。段ごとに除湿剤（約2か月で使い切り）を置かないと減点です。</li><li>箱に入れると奥行きまで使えるので、たくさん入ります。衣装ケースなど高さのある箱では、服を上に重ねられます（下の服は取り出しにくい）。物を持ったまま箱をクリックすると、空いた所に入ります。</li><li>今の季節の物は取り出しやすい所へ、季節外れの物は手の届きにくい所へ。それが「使いやすさ」になります。</li><li>100均は10〜22時。行って帰るのに2時間（20時までに出かける）。平日は19〜23時、休みの日は9〜23時が片付けの時間。</li><li>目標の日までに片付けると評価されます。早く終わったら「できた！見てもらう」。</li></ul>`;
+const HELP=`<ul class="help note"><li>部屋に出ている物を選んで持ち、収納の中をクリックして置きます（1回3分）。<b>R</b>で向き、<b>F</b>でたたむ／ハンガーにかける。</li><li>棚の物は下に支えが必要です。上に物が乗っている物は取れません。下の物の真ん中に乗っていないと、ぐらぐらして減点。</li><li>収納にも物にも奥行きがあります。奥行きの深い物は入らないことも。<b>T</b>で横向きにすると入ることがありますが、横幅を取り、引き出しは開けにくくなります。</li><li>ハンガーの服はパイプへ（ハンガー1本）。パイプの下の空いた所には、箱や鞄なども置けます。服の裾が下の物に当たると、しわになって減点です。物はどこに置いてもかまいませんが、「きれいさ」で見られます：小物がむき出し、書類が束のまま、重い物の下でつぶれた服、ぐらぐら不安定な積み方、3種類以上ごちゃまぜの箱は減点。鞄は100均のS字フックでパイプにつるせます。本は横に支えがないと倒れるので、ブックエンドや壁ぎわへ。6〜9月は湿気の季節。段ごとに除湿剤（約2か月で使い切り）を置かないと減点です。</li><li>箱に入れると奥行きまで使えるので、たくさん入ります。衣装ケースなど高さのある箱では、服を上に重ねられます（下の服は取り出しにくい）。物を持ったまま箱をクリックすると、空いた所に入ります。</li><li>今の季節の物は取り出しやすい所へ、季節外れの物は手の届きにくい所へ。それが「使いやすさ」になります。</li><li>朝、ときどき「さがしもの」が起きます（引っ越しの片付けが済んでから）。しまった場所を思い出してタップ。早く見つかって、取り出しやすい所（手前・上に物がない・箱のフタがすぐ開く）にあるほど◎。使った物は部屋に出るので、またしまいましょう。</li><li>100均は10〜22時。行って帰るのに2時間（20時までに出かける）。平日は19〜23時、休みの日は9〜23時が片付けの時間。</li><li>目標の日までに片付けると評価されます。早く終わったら「できた！見てもらう」。</li></ul>`;
 function titleHTML(){
   const sv=load();
   return `<div class="ttl"><h1>しまいごと</h1><p>限られた収納に、一年分の暮らしをしまう。100均で道具をそろえ、季節が変われば衣替え。どの収納で暮らしますか？</p></div>
@@ -1069,19 +1249,20 @@ function titleHTML(){
   <p class="copy">© 2026 tenfivetwo</p>`;
 }
 function freshState(k){const c=CLOSETS[k];return{v:1,ck:k,day:0,min:startMin(0),money:c.money,hangers:c.hangers,packs:0,hooks:0,season:'冬',items:[],nid:1,ev:buildEvents(k),goals:[],results:[],log:[],worked:{},hand:null,ended:false}}
-function newGame(k){Q=[];$('#ov').hidden=true;S=freshState(k);undo=[];openBox=null;VIEW={};fireDue();save();render()}
+function newGame(k){Q=[];$('#ov').hidden=true;clearInterval(findT);prevSt=null;S=freshState(k);undo=[];openBox=null;VIEW={};fireDue();save();render()}
 
 /* ---- 入力 ---- */
 const GAME=['hook','shop','buy','undo','skip','skipYes','sleep','sleepYes','rot','turn','fold','comp','toss','down','peek','holdbox','done'];
 function onAct(a,el){
   if(S&&S.ended&&GAME.includes(a)){final();return}
   if(S&&S.preview&&GAME.includes(a)){showModal(titleHTML(),true);return}
+  if(S&&S.find&&S.find.on&&!['findgive','closebox','lay','close','status','menu','sound'].includes(a)){tip(`いまは「${byId(S.find.id).name}」をさがしています`);return}
   switch(a){
     case'new':newGame(el.dataset.k);break;
-    case'cont':{const s=load();if(s){S=s;undo=[];openBox=null;Q=[];closeModal();render()}break}
+    case'cont':{const s=load();if(s){S=s;undo=[];openBox=null;Q=[];closeModal();render();if(S.find){if(S.find.on){S.find.t0=Date.now();clearInterval(findT);findT=setInterval(findTick,200)}else findAsk()}}break}
     case'close':closeModal();break;
     case'title':Q=[];closeModal();showModal(titleHTML(),true);break;
-    case'menu':showModal(`<h2>メニュー</h2>${HELP}<div class="row"><button data-act="restart">はじめから</button><button class="red" data-act="close">閉じる</button></div>`);break;
+    case'menu':showModal(`<h2>メニュー</h2>${HELP}<div class="row"><button data-act="sound">音：${sndOn()?'入':'切'}</button><button data-act="restart">はじめから</button><button class="red" data-act="close">閉じる</button></div>`);break;
     case'restart':closeModal();showModal(`<h2>はじめから遊びますか？</h2><p>いまの記録（${esc(CL().name)}・${fmtD(S.day)}）は消えます。</p><div class="row"><button class="red" data-act="title">はじめから</button><button data-act="close">やめる</button></div>`);break;
     case'shop':cart={};showModal(shopHTML());break;
     case'cart+':cart[el.dataset.k]=(cart[el.dataset.k]||0)+1;$('#md').innerHTML=shopHTML();break;
@@ -1089,10 +1270,10 @@ function onAct(a,el){
     case'buy':buy();break;
     case'cal':showModal(calHTML(),true);break;
     case'sleep':showModal(`<h2>今日はここまで</h2><p>${fmtD(S.day)} ${fmtT(S.min)}。寝て${S.day<LAST?`、${fmtD(S.day+1)}に進みます`:'、一年の結果を見ます'}。寝ると「1つ戻す」は使えなくなります。</p><div class="row"><button class="red" data-act="sleepYes">寝る</button><button data-act="close">まだやる</button></div>`);break;
-    case'sleepYes':closeModal();undo=[];step();save();render();break;
+    case'sleepYes':closeModal();undo=[];step();maybeFind();save();render();break;
     case'skip':{const nx=S.ev.find(e=>!e.fired);if(!nx){warn('この先の予定はありません。「寝る」で一日ずつ進みます');break}
       showModal(`<h2>次の予定まで進める</h2><p>${fmtD(nx.d)}「${esc(nx.title)}」まで日を進めます。あいだの日は片付けをしません。</p><div class="row"><button class="red" data-act="skipYes">進める</button><button data-act="close">やめる</button></div>`);break}
-    case'skipYes':{closeModal();undo=[];const nx=S.ev.find(e=>!e.fired);const tg=nx?nx.d:S.day;while(S.day<tg&&step());save();render();break}
+    case'skipYes':{closeModal();undo=[];const nx=S.ev.find(e=>!e.fired);const tg=nx?nx.d:S.day;while(S.day<tg&&step());maybeFind();save();render();break}
     case'undo':doUndo();break;
     case'rot':doRot();break;
     case'turn':doTurn();break;
@@ -1107,6 +1288,9 @@ function onAct(a,el){
     case'lay':VIEW[el.dataset.z]=el.dataset.d;pend=null;render();break;
     case'compact':compactOrder();save();render();break;
     case'done':if($('#md .stsheet'))closeModal();judge(+el.dataset.g);save();render();break;
+    case'findgo':findGo();break;
+    case'findgive':if(S.find)findEnd(null);break;
+    case'sound':try{localStorage.setItem('shimaigoto-sound',sndOn()?'0':'1')}catch(e){}closeModal();tip(sndOn()?'音を入にしました':'音を切にしました');sfx('nice');break;
     case'place':placeGo();break;
     case'placeoff':placeOff();break;
     case'nudge':nudge(+el.dataset.x,+el.dataset.y);break;
@@ -1117,6 +1301,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='ov'){if($('#md [data-act=close]'))closeModal();return}
   const a=e.target.closest('[data-act]');if(a){onAct(a.dataset.act,a);return}
   if(!S||!$('#ov').hidden)return;
+  if(S.find&&S.find.on){findClick(e);return}
   const card=e.target.closest('.card[data-id]');
   if(card){if(S.preview){showModal(titleHTML(),true);return}const o=byId(card.dataset.id);if(S.hand===o.id){putDown();return}hold(o);if(o.cat==='box'&&!MOB.matches){openBox=o.id;render()}return}
   const g=e.target.closest('.grid');if(g){if(S.preview){showModal(titleHTML(),true);return}if(S.ended){final();return}gridClick(e,g)}
