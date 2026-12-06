@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- しまいごとのアイコン：白木の収納を正面から開けた図。服2着・枕棚の箱・引き出しの衣装ケース・100均の赤い値札 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfa679"/>
+      <stop offset="1" stop-color="#a7774a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- 収納の枠と内側 -->
+  <rect x="104" y="92" width="304" height="336" rx="16" fill="#8a6038"/>
+  <rect x="122" y="110" width="268" height="300" rx="6" fill="#f5e9d8"/>
+  <!-- 枕棚と、その上の箱 -->
+  <rect x="122" y="160" width="268" height="10" fill="#b88a5c"/>
+  <rect x="140" y="122" width="78" height="38" rx="4" fill="#fff" stroke="#d9cbb7" stroke-width="3"/>
+  <rect x="226" y="132" width="52" height="28" rx="4" fill="#ecedf0" stroke="#c9ccd2" stroke-width="3"/>
+  <!-- パイプ -->
+  <rect x="132" y="186" width="248" height="8" rx="4" fill="#71685e"/>
+  <!-- ハンガーと服（空色・臙脂） -->
+  <g stroke="#71685e" stroke-width="4" fill="none" stroke-linejoin="round">
+    <path d="M198 190v10l-36 13h72l-36-13"/>
+    <path d="M302 190v10l-36 13h72l-36-13"/>
+  </g>
+  <path d="M158 218l26-10h28l26 10 8 32-16 5-2 47h-60l-2-47-16-5z" fill="#3d95d8"/>
+  <path d="M262 218l26-10h28l26 10 8 32-16 5-2 47h-60l-2-47-16-5z" fill="#b0405f"/>
+  <!-- 引き出しの衣装ケース -->
+  <rect x="146" y="322" width="220" height="80" rx="8" fill="#fff" stroke="#d9cbb7" stroke-width="3"/>
+  <line x1="146" y1="362" x2="366" y2="362" stroke="#d9cbb7" stroke-width="3"/>
+  <rect x="236" y="336" width="40" height="8" rx="4" fill="#c9ccd2"/>
+  <rect x="236" y="376" width="40" height="8" rx="4" fill="#c9ccd2"/>
+  <!-- 100均の赤い値札 -->
+  <g transform="rotate(-14 340 318)">
+    <path d="M314 304h44a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6h-44l-14-16z" fill="#e0473f"/>
+    <circle cx="313" cy="320" r="4" fill="#fff"/>
+    <rect x="326" y="314" width="28" height="5" rx="2.5" fill="#fff" opacity=".9"/>
+    <rect x="326" y="323" width="18" height="5" rx="2.5" fill="#fff" opacity=".9"/>
+  </g>
+</svg>

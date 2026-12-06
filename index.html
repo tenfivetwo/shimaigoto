@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>しまいごと</title>
+<meta name="description" content="限られた収納に、一年分の暮らしをしまう片付けゲーム">
+<meta name="theme-color" content="#b88a5c">
+<link rel="manifest" href="manifest.webmanifest?v=2026120602">
+<link rel="icon" href="icon.svg?v=2026120602" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png?v=2026120602" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2026120602">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="しまいごと">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい暮らしのゲーム。急かさず、手を動かす楽しさ
+   IDEA: 白木の収納を正面から開けた図と、100均の赤い値札
+   PICTURE: 収納の正面図（棚・ハンガーパイプ・床）そのものが遊ぶ盤
+   COLOUR and TYPE: 白い壁・白木・値札の赤。季節は空色と臙脂 / Zen Maru Gothic
+   LAYOUT: 上に暦の帯、左に収納、右に手元・箱の中・部屋の物。狭い画面は縦に積む */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#181716);--ink:light-dark(#29241f,#efe8df);--mute:light-dark(#71685e,#a89f94);--card:light-dark(#fff,#23211e);--edge:light-dark(#e6dfd5,#3a352f);--wood:light-dark(#b88a5c,#6f4f33);--woodd:light-dark(#8a6038,#4c3522);--inner:light-dark(#f5e9d8,#2d261f);--line:light-dark(rgba(138,96,56,.15),rgba(255,226,190,.07));--red:#e0473f;--sum:#3d95d8;--sumb:light-dark(#d9ecfb,#1f3a52);--win:#b0405f;--winb:light-dark(#f6d9e1,#4a2230);--all:#8a8f98;--allb:light-dark(#ecedf0,#33363b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","BIZ UDPGothic",Meiryo,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--wood)}
+button:focus-visible{outline:3px solid var(--sum);outline-offset:2px}
+button.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+small{color:var(--mute)}
+kbd{font:11px/1 inherit;border:1px solid var(--edge);border-radius:4px;padding:1px 4px;margin-left:4px;color:var(--mute)}
+.top{position:sticky;top:0;z-index:5;background:var(--wood);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px max(3vw,12px)}
+.brand{font-weight:700;font-size:20px}
+.date b{font-size:17px;white-space:nowrap}.date span{font-size:24px;font-weight:700;margin-left:10px;font-variant-numeric:tabular-nums}
+.date small{color:#fff;opacity:.85;margin-left:8px;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.top button{background:rgba(255,255,255,.95);color:#29241f;border:0;min-height:40px}
+.top button.red{background:var(--red);color:#fff}
+.daybar{height:6px;background:var(--woodd);position:sticky;z-index:5}.daybar i{display:block;height:100%;background:#ffd36e;transition:width .3s}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:18px max(3vw,12px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+#stage{overflow-x:auto}
+.closet{display:inline-block;background:var(--wood);padding:8px 12px 14px;border-radius:8px;box-shadow:0 10px 0 -4px var(--woodd),0 22px 30px -18px rgba(0,0,0,.45)}
+.ctitle{color:#fff;font-weight:700}
+.zlab{display:flex;justify-content:space-between;gap:8px;color:#fff;font-size:12px;margin:6px 2px 3px}
+.acc{padding:0 8px;border-radius:999px;background:rgba(0,0,0,.2);white-space:nowrap}
+.zone,.boxin{position:relative;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:var(--c) var(--c)}
+.zone{background-color:var(--inner);box-shadow:inset 0 3px 6px rgba(0,0,0,.18);border-radius:2px}
+.zone.pipe::before{content:"";position:absolute;left:-6px;right:-6px;top:3px;height:5px;border-radius:3px;background:linear-gradient(#eef0f3,#9aa1aa);z-index:1}
+.boxin{background-color:light-dark(#fff,#1e1d1b);outline:2px solid var(--edge);border-radius:2px;margin:6px 0}
+.it{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;line-height:1.1;word-break:break-all;overflow:hidden;border-radius:4px;cursor:pointer;padding:1px;border:1.5px solid;user-select:none;-webkit-user-select:none;z-index:2}
+.it small{font-size:.85em}
+.s-sum{background-color:var(--sumb);border-color:var(--sum)}.s-win{background-color:var(--winb);border-color:var(--win)}.s-all{background-color:var(--allb);border-color:var(--all)}
+.c-cloth.f-fold{background-image:repeating-linear-gradient(0deg,transparent 0 6px,rgba(0,0,0,.07) 6px 7px)}
+.c-cloth.f-hang{border-radius:16px 16px 5px 5px;justify-content:flex-start;padding-top:8px}
+.c-small{border-radius:999px}
+.c-bag{border-radius:12px 12px 5px 5px;border-top-width:5px}
+.c-doc{background:linear-gradient(225deg,var(--edge) 0 7px,light-dark(#fff,#2b2a28) 7px);border-color:var(--all)}
+.c-big{border-radius:10px;background-image:radial-gradient(rgba(0,0,0,.09) 1px,transparent 1.6px);background-size:8px 8px}
+.c-box{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.07));border:2px solid light-dark(#93a6b8,#6d7c89);border-radius:3px;font-weight:700}
+.c-box small{font-weight:500}
+.b-drawer::after{content:"";position:absolute;bottom:4px;left:50%;width:34%;max-width:40px;height:4px;transform:translateX(-50%);border-radius:3px;background:#93a6b8}
+.b-lid{border-top-width:6px!important}
+.b-pocket{background-image:repeating-linear-gradient(0deg,transparent 0 calc(var(--c,28px) - 2px),rgba(147,166,184,.6) calc(var(--c,28px) - 2px) var(--c,28px))}
+.dep{font-size:12px;color:var(--mute);margin:2px 0}
+.boxin.deep{background-image:linear-gradient(rgba(120,100,80,.12) 0 var(--back),transparent var(--back)),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 100%,var(--c) var(--c),var(--c) var(--c)}
+.boxin.shut{opacity:.55}
+.it.old{border-style:dashed}
+.it.hung{z-index:3}
+.it.wr{border-color:#d9822b;border-style:dashed;border-width:2px;background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(217,130,43,.28) 5px 7px);opacity:.92}
+.it.wr small{color:#b8650f;font-weight:700}
+.c-book{background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.08) 3px 4px);border-radius:2px;font-size:.85em}
+.it.fall{rotate:14deg;transform-origin:left bottom;border-color:#d9822b;border-style:dashed}
+.it.fall small{color:#b8650f;font-weight:700}
+.acc.dry{background:#3d95d8}.acc.damp{background:#d9822b}
+.k-dry,.k-dryh{background:light-dark(#e3f1fb,#1d3446)!important;border:1.5px solid #3d95d8!important;writing-mode:horizontal-tb!important;color:var(--ink)!important}
+.k-dryh{border-radius:6px 6px 3px 3px}
+.it.spent{background:var(--allb)!important;border-color:var(--all)!important;border-style:dashed!important;opacity:.75}
+.c-tool{background:linear-gradient(90deg,#9aa1aa 0 3px,transparent 3px),linear-gradient(0deg,#9aa1aa 0 3px,transparent 3px);border:0;color:var(--mute);font-size:.8em}
+.it.hooked{border-top-style:dotted}
+.it.comp{box-shadow:inset 0 0 0 3px rgba(110,110,230,.35)}
+.it.open{box-shadow:0 0 0 3px var(--red)}
+.it:hover{filter:brightness(1.06);z-index:3}
+.it.fit{box-shadow:0 0 0 3px #2f9a60}.it.nofit{box-shadow:0 0 0 3px var(--red)}
+.it.shake{animation:shake .4s;box-shadow:0 0 0 3px var(--red)}
+@keyframes shake{0%,100%{translate:0}20%{translate:-4px}40%{translate:4px}60%{translate:-3px}80%{translate:3px}}
+.toast{position:fixed;left:50%;top:112px;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;z-index:30;max-width:min(92vw,560px);text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:860px){.toast{top:12px}.gd{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}.gd .step{grid-column:2/4;justify-self:end}.gp{width:42px;height:42px}}
+.lay{display:flex;gap:2px;margin-left:auto;margin-right:6px}
+.lay button{min-height:28px;padding:0 10px;font-size:12px;border-radius:999px;background:rgba(0,0,0,.2);color:#fff;border:0}
+.lay button.on{background:#fff;color:#29241f;font-weight:700}
+.zone.view-b{background-color:light-dark(#e7d6bf,#241e18)}
+.it.other-b{opacity:.28;pointer-events:none;z-index:1;filter:grayscale(.4)}
+.it.other-f{background:transparent!important;background-image:none!important;border-style:dashed;opacity:.75;pointer-events:none;z-index:4;color:transparent}
+.it.other-f .pic{opacity:.3}
+.zone.drawer{background-image:linear-gradient(rgba(120,100,80,.12) 0 var(--back),transparent var(--back)),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:100% 100%,var(--c) var(--c),var(--c) var(--c)}
+@media(max-width:860px){.lay button{min-height:34px;padding:0 12px}}
+.ghost{position:absolute;z-index:4;pointer-events:none;border-radius:4px;border:2px dashed}
+.ghost.warn{background:rgba(217,130,43,.25);border-color:#d9822b}.ghost.ok{background:rgba(58,167,109,.25);border-color:#2f9a60}.ghost.ng{background:rgba(224,71,63,.2);border-color:var(--red)}
+.tip{min-height:1.6em;color:var(--mute);margin:10px 2px}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.panel[hidden]{display:none}
+.panel h3{margin:0 0 6px;font-size:15px}
+#hand.on{border:2px solid var(--red)}
+#dock{display:contents}.tools{display:none}
+#room{order:-2}#hand{order:-1}
+body{touch-action:manipulation}
+@media(max-width:860px){
+  .top{gap:2px 10px;padding:6px 12px}.brand,.top .btns{display:none}.date b{font-size:15px}.date span{font-size:19px}.chip{font-size:11.5px;padding:1px 8px}
+  .daybar{top:0}
+  .wrap{padding:0;gap:0;display:block}
+  #stage{position:fixed;left:0;right:0;top:var(--topH,70px);bottom:calc(var(--dockH,220px) + var(--boxH,0px));overflow:auto;padding:6px 8px 2px;z-index:1;overscroll-behavior:contain}
+  .closet{display:block;width:max-content;margin:0 auto;padding:6px 10px 10px}
+  .zlab{margin:4px 2px 2px}
+  #goals,#score,#logv{display:none!important}
+  .tip{margin:4px 2px;font-size:12.5px;text-align:center}
+  .top{padding:4px 10px 5px;gap:2px 8px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.chips .chip{flex:none}.chips::-webkit-scrollbar{display:none}
+  .ctitle{font-size:13px}
+  .zlab{font-size:11px;margin:3px 1px 2px;align-items:center}
+  .zlab .acc{font-size:10.5px;padding:0 6px}
+  .lay button{min-height:26px!important;padding:0 9px!important;font-size:11.5px}
+  #room .cards{grid-template-rows:repeat(2,42px)}#room .card{height:42px;min-height:42px}
+  #hand.on~#room .cards,body.boxopen #room .cards{grid-template-rows:42px}#hand.on~#room h3,body.boxopen #room h3{display:none}
+  #boxv .row{position:absolute;right:12px;top:34px;flex-direction:column;margin:0}#boxv .row button{min-width:92px}
+  #hand .row button,.tools button{min-height:38px}
+  #dock{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:2px solid var(--wood);box-shadow:0 -8px 20px rgba(0,0,0,.15);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+  #room,#hand{order:0}
+  #dock .panel{border:0;padding:0;background:transparent;border-radius:0}
+  #hand:not(.on){display:none}
+  #hand.on{border:0;background:light-dark(#fdeceb,#3a2321);border-radius:10px;padding:6px 8px}
+  #hand h3,#hand .note,kbd{display:none}
+  #hand .hold{gap:8px}#hand .hold small{font-size:11.5px}
+  #hand .row{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px}
+  #hand .row button,.tools button{min-height:42px;padding:4px 10px;font-size:13.5px;flex:none;white-space:nowrap}
+  #room h3{font-size:13px;margin:0 0 4px}
+  #room .cards{grid-auto-flow:column;grid-template-rows:repeat(2,48px);grid-auto-columns:132px;grid-template-columns:none;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scroll-snap-type:x proximity}
+  #room .card{height:48px;min-height:48px;scroll-snap-align:start}
+  #room .note{margin:2px 0}
+  .tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .tools button{padding:2px 0}
+  #boxv{position:fixed;left:0;right:0;bottom:var(--dockH,220px);z-index:7;max-height:34vh;overflow:auto;border-radius:12px 12px 0 0;border-bottom:0;box-shadow:0 -6px 18px rgba(0,0,0,.18);padding:8px 12px}
+  #boxv{max-height:max(130px,calc(58vh - var(--topH,70px) - var(--dockH,220px)))}
+  #boxv .note{display:none}#boxv h3{font-size:13.5px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#boxv .dep{font-size:11px;margin:0}#boxv .boxin{margin:3px 0}
+  #boxv .row{margin-top:4px}#boxv .row button{min-height:34px;padding:2px 12px;font-size:13px}
+  #hand .hold small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hand .hold .sw{width:30px;height:30px}#hand .row{margin-top:4px}
+  .tip{font-size:13px}
+}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.row button small{margin-left:4px}
+.hold{display:flex;gap:10px;align-items:center}
+.sw{width:28px;height:28px;border-radius:6px;border:1.5px solid;flex:none;display:flex;align-items:center;justify-content:center}
+.pic{fill:none;stroke:var(--pc,currentColor);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.s-sum{--pc:var(--sum)}.s-win{--pc:var(--win)}.s-all{--pc:light-dark(#5b616a,#c3c8cf)}
+.c-box{--pc:light-dark(#6d8296,#9fb0bf)}.c-tool{--pc:light-dark(#6d8296,#9fb0bf)}
+.it{gap:1px}.it .nm{display:block;max-width:100%;overflow:hidden}
+.it.row1{flex-direction:row;gap:3px}
+.it.stk{box-shadow:-2px 2px 0 rgba(0,0,0,.25)}
+.it.crush{outline:2px solid #c0392b;outline-offset:-2px}
+.it.unst{outline:2px dashed #d68910;outline-offset:-2px;transform:rotate(-2deg)}
+.ctitle small{font-weight:400;opacity:.8;font-size:.8em}
+.it.under{filter:brightness(.88)}
+.it.b-binder{border-left-width:4px}
+.it.tiny{padding:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;max-height:430px;overflow:auto}
+.card{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 8px;height:50px;min-height:50px}
+.card.slot{border:1.5px dashed var(--edge);border-radius:10px;background:transparent}
+.card.held{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red);background:light-dark(#fdeceb,#3a2321)}
+.card .nm{flex:1;font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .meta{font-size:11px;color:var(--mute);white-space:nowrap}
+.sb{font-style:normal;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff}.sb.s-sum{background:var(--sum)}.sb.s-win{background:var(--win)}.sb.s-old{background:var(--mute)}
+.mini-btn{min-height:30px;padding:2px 10px;font-size:12px;margin-left:6px;vertical-align:middle}
+.meter{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.gauge{height:10px;background:var(--edge);border-radius:99px;overflow:hidden}.gauge i{display:block;height:100%;background:var(--red);transition:width .3s}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.goal{border-top:1px dashed var(--edge);padding:8px 0;display:grid;gap:4px}
+.goal button{justify-self:start}
+.log{list-style:none;margin:0;padding:0;font-size:12.5px}.log li{padding:3px 0;border-bottom:1px dotted var(--edge)}.log time{color:var(--mute);margin-right:6px;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(30,22,14,.5);display:grid;place-items:center;z-index:20;padding:16px}
+.ov[hidden]{display:none}
+.modal{background:var(--card);border-radius:16px;max-width:540px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.modal.wide{max-width:1000px}
+.modal h2{margin:0 0 8px;font-size:24px;line-height:1.2}
+.evdate{margin:0;color:var(--red);font-weight:700}
+.ttl h1{font-size:clamp(36px,7vw,52px);margin:0;line-height:1.05}
+.ttl p{margin:8px 0 0;max-width:40em}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 8px}
+.pick{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border-radius:14px}
+.pick b{font-size:17px}
+.mini{display:flex;flex-direction:column;gap:4px;height:150px;background:var(--wood);padding:8px;border-radius:6px;margin-bottom:6px;box-shadow:0 6px 0 -2px var(--woodd)}
+.mini i{background:var(--inner);border-radius:2px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;color:var(--mute)}
+.mini i.pipe{background:linear-gradient(#aab1ba,#aab1ba) left 0 top 4px/100% 3px no-repeat,var(--inner)}
+.shophd{display:flex;align-items:center;gap:12px}.tag{background:var(--red);color:#fff;font-weight:700;padding:2px 10px;border-radius:4px;transform:rotate(-4deg)}
+.gp{width:48px;height:48px;border-radius:10px;border:1.5px solid var(--edge);display:flex;align-items:center;justify-content:center;background:light-dark(#f7f4ef,#2a2724)}
+.otag{font-style:normal;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;color:#fff;background:#6d8296;vertical-align:2px;white-space:nowrap}
+.otag.o-drawer{background:#3d7fb8}.otag.o-lid{background:#b0705f}
+.gd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge)}
+.gd small{display:block;line-height:1.35}
+.price{font-weight:700;color:var(--red);white-space:nowrap}
+.step{display:flex;align-items:center;gap:6px}.step button{width:44px;padding:0}.step b{width:1.5em;text-align:center}
+.tot{text-align:right;font-size:17px;margin-top:8px}
+.err{color:var(--red);min-height:1.2em;margin:4px 0}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:10px}
+.mon b{display:block;margin-bottom:2px}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11.5px;text-align:center}
+.dgrid u{text-decoration:none;color:var(--mute)}
+.dgrid i{font-style:normal;padding:2px 0;border-radius:4px;position:relative}
+.dgrid i.off{color:var(--red)}
+.dgrid i.past{opacity:.45}
+.dgrid i.wk{background:light-dark(#f1e3cf,#3a3026);opacity:1}
+.dgrid i.ev::after{content:"";position:absolute;left:50%;bottom:-1px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sum)}
+.dgrid i.today{background:var(--red);color:#fff;opacity:1}
+.evl{width:100%;border-collapse:collapse;font-size:13px;margin-top:14px}.evl td{border-bottom:1px solid var(--edge);padding:6px 4px;vertical-align:top}.evl td:first-child{white-space:nowrap}
+.stars{font-size:30px;color:#e9a52b;margin:4px 0;letter-spacing:.1em}
+.help li{margin:3px 0}
+.stsheet h3{margin:14px 0 6px;font-size:16px}.stsheet h3:first-child{margin-top:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.copy{margin:14px 0 0;text-align:center;font-size:11px;color:var(--mute)}
+/* ホーム画面のアプリ（iPhone）で、横向きのときノッチに隠れないように */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media(max-width:860px){#stage,#dock,#boxv{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">しまいごと</div>
+  <div class="date"><b id="hDate"></b><span id="hTime"></span><small id="hOff"></small></div>
+  <div class="chips"><span class="chip" id="hSeason"></span><span class="chip" id="hMoney"></span><span class="chip" id="hHanger"></span><span class="chip" id="hPack"></span><span class="chip" id="hHook"></span></div>
+  <div class="btns">
+    <button data-act="cal">カレンダー</button>
+    <button data-act="shop" class="red">100均へ</button>
+    <button data-act="undo">1つ戻す</button>
+    <button data-act="skip">次の予定まで</button>
+    <button data-act="sleep">寝る</button>
+    <button data-act="menu" aria-label="メニュー">メニュー</button>
+  </div>
+</header>
+<div class="daybar"><i id="dayfill"></i></div>
+<main class="wrap">
+  <section id="stage"><div class="closet" id="closet"></div><p id="tip" class="tip"></p></section>
+  <aside class="side">
+    <div id="dock">
+      <div id="hand" class="panel"></div>
+      <div id="room" class="panel"></div>
+      <nav class="tools" aria-label="操作">
+        <button data-act="undo">戻す</button>
+        <button data-act="shop" class="red">100均</button>
+        <button data-act="cal">暦</button>
+        <button data-act="skip">次の予定</button>
+        <button data-act="sleep">寝る</button>
+        <button data-act="status">具合</button>
+        <button data-act="menu">…</button>
+      </nav>
+    </div>
+    <div id="boxv" class="panel" hidden></div>
+    <div id="goals" class="panel"></div>
+    <div id="score" class="panel"></div>
+    <div id="logv" class="panel"></div>
+  </aside>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="ov" class="ov" hidden><div class="modal" id="md" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const START=new Date(2027,3,1),LAST=365,END=23*60,KEY='shimaigoto-v1',WD='日月火水木金土';
+const dateOf=d=>new Date(2027,3,1+d);
+const dayOf=(m,d)=>Math.round((new Date(m>=4?2027:2028,m-1,d)-START)/864e5);
+const HOL=new Set([[4,29],[5,3],[5,4],[5,5],[7,19],[8,11],[8,12],[8,13],[8,16],[9,20],[9,23],[10,11],[11,3],[11,23],[12,29],[12,30],[12,31],[1,1],[1,2],[1,3],[1,10],[2,11],[2,23],[3,20]].map(([m,d])=>dayOf(m,d)));
+const isOff=d=>{const w=dateOf(d).getDay();return w===0||w===6||HOL.has(d)};
+const startMin=d=>isOff(d)?9*60:19*60;
+const fmtD=d=>{const t=dateOf(d);return `${t.getMonth()+1}月${t.getDate()}日（${WD[t.getDay()]}）`};
+const fmtT=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const star=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+/* ---- 品物と収納の決まり ---- */
+const Cl=(name,season,form,hangW,len,fw,fh,x={})=>({cat:'cloth',name,season,form,hangW,len,fw,fh,...x});
+const Sm=(name,season,w,h,x={})=>({cat:'small',name,season,w,h,...x});
+const Bg=(name,season,w,h,x={})=>({cat:'bag',name,season,w,h,...x});
+const Dc=(name,w,h,x={})=>({cat:'doc',name,season:'通年',w,h,...x});
+const Bi=(name,season,w,h,x={})=>({cat:'big',name,season,w,h,...x});
+const Bk=(name,w,h,x={})=>({cat:'book',name,season:'通年',w,h,...x});
+const H={hasHanger:true};
+const CATN={cloth:'服',small:'小物',bag:'鞄',doc:'書類',big:'大物',book:'本',box:'収納用品',tool:'道具'};
+const ACCN={1:'手が届きにくい',2:'ふつう',3:'取り出しやすい'};
+const BOX={
+  case_s:{open:'drawer',dp:4,name:'衣装ケース（小・引き出し式）',fw:4,fh:2,iw:4,ih:4,iz:2,acc:['cloth'],price:330,note:'たたんだ服用。引き出しや低い棚にも入る'},
+  case:{open:'drawer',dp:5,name:'衣装ケース（中・引き出し式）',fw:5,fh:3,iw:5,ih:5,iz:3,acc:['cloth'],price:550,note:'たたんだ服用。奥行きまで使えるので、棚にじかに置くより多く入る'},
+  case_l:{open:'drawer',dp:7,name:'衣装ケース（大・引き出し式）',fw:6,fh:4,iw:6,ih:7,iz:4,acc:['cloth'],price:770,note:'たたんだ服がたくさん入る。奥行きが深い押し入れ向き。奥行きの浅いクローゼットでは横向きにしか置けない'},
+  case_f:{open:'lid',dp:6,name:'衣装ケース（フタ式）',fw:5,fh:3,iw:5,ih:6,iz:3,acc:['cloth'],price:440,note:'上から開ける。中は広いが、上に物を乗せるとフタが開かない'},
+  lid:{open:'lid',dp:5,name:'フタ付きボックス',fw:4,fh:3,iw:4,ih:5,iz:3,acc:['cloth','bag','book'],price:330,note:'服や小さめの鞄、本をまとめて'},
+  kago:{open:'top',dp:4,name:'かご',fw:3,fh:2,iw:3,ih:4,iz:2,acc:['small','cloth','book'],price:220,note:'小物も服も本も入る'},
+  kobako:{open:'top',dp:3,name:'小物入れ',fw:2,fh:1,iw:3,ih:3,acc:['small'],price:110,note:'ハンカチ・靴下などの小物用'},
+  file:{open:'top',dp:3,name:'ファイルボックス',fw:1,fh:3,iw:5,ih:1,acc:['doc'],price:110,note:'書類を立てて入れる'},
+  stand:{open:'top',dp:3,name:'書類スタンド',fw:2,fh:2,iw:6,ih:1,acc:['doc'],price:110,note:'立てかけて使う書類ケース。ファイルボックスより低くて、たくさん立てられる'},
+  binder:{open:'binder',dp:3,name:'バインダー',fw:1,fh:3,iw:4,ih:1,acc:['doc'],price:110,note:'書類の束をとじてまとめる。立てて棚に置くか、ファイルボックス・書類スタンドへ（中では2マス分）。立てると横に支えが要る'},
+  pocket:{open:'pocket',hang:true,dp:2,name:'つるす小物入れ',fw:2,fh:4,iw:2,ih:4,acc:['small'],price:110,note:'パイプにかけるポケット式。ハンカチなど毎日使う物がすぐ取れる'}
+};
+const GOODS=[...Object.keys(BOX).map(k=>({k,name:BOX[k].name,price:BOX[k].price,note:`${BOX[k].note}。${BOX[k].hang?'つるすと':'置くと'}${BOX[k].fw}×${BOX[k].fh}・奥行き${BOX[k].dp*10}cm、中は${BOX[k].iw}×${BOX[k].ih}${BOX[k].iz?`・高さ${BOX[k].iz}段`:''}${BOX[k].open==='drawer'?'（前に引き出す）':BOX[k].open==='lid'?'（上のフタを開ける）':''}`})),
+  {k:'hanger',name:'ハンガー（5本）',price:110,note:'服をパイプにかけるのに1着1本使う'},
+  {k:'pack',name:'圧縮袋（2枚）',price:110,note:'布団やたたんだ服の厚みが半分に。出せば袋は戻る'},
+  {k:'hook',name:'S字フック（4個）',price:110,note:'パイプにかけて、鞄をつるせる。鞄1つに1個'},
+  {k:'dry',name:'除湿剤・置き型（2個）',price:110,note:'棚や床に置くと、その段の湿気を約2か月とる。梅雨〜夏（6〜9月）に大事'},
+  {k:'dryh',name:'除湿剤・つるすタイプ（2個）',price:110,note:'パイプにつるすと、その段の湿気を約2か月とる。大きさ1×3'},
+  {k:'bookend',name:'ブックエンド（2個）',price:110,note:'棚に立てて、本が倒れないように横から支える。大きさ1×2'}];
+
+const CLOSETS={
+  closet:{name:'洋室のクローゼット',desc:'枕棚・ハンガーパイプ・床。服が中心で、鞄や書類も少し。',money:3000,hangers:2,boxes:['case'],
+    zones:[{k:'top',name:'枕棚',type:'shelf',w:12,h:3,acc:1,grav:true,deep:true},{k:'pipe',name:'ハンガーパイプ',type:'pipe',w:12,h:5,acc:3,grav:true},{k:'floor',name:'床',type:'shelf',w:12,h:5,acc:2,grav:true,deep:true}],
+    items:[Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ブラウス','夏','hang',1,3,3,1,H),Cl('ワンピース','夏','hang',1,5,3,1,H),Cl('ジャケット','通年','hang',2,3,4,1,H),Cl('ダウンコート','冬','hang',3,4,4,2,H),Cl('ウールコート','冬','hang',2,5,4,2,H),
+      Cl('Tシャツ','夏','fold',1,3,3,1),Cl('よれたTシャツ','夏','fold',1,3,3,1,{old:true}),Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('ジーンズ','通年','fold',1,4,4,1),Cl('チノパン','通年','fold',1,4,4,1),Cl('ハーフパンツ','夏','fold',1,3,3,1),
+      Sm('ハンカチ','通年',1,1),Sm('ハンカチ','通年',1,1),Sm('靴下','通年',1,1),Sm('ベルト','通年',2,1),Sm('手袋','冬',1,1),Sm('マフラー','冬',2,1),
+      Bg('リュック','通年',3,3),Bg('トートバッグ','通年',4,2),Bg('スーツケース','通年',5,4),Dc('説明書の束',2,1),Dc('保証書',1,1),
+      Cl('スラックス','通年','hang',1,4,4,1,H),Cl('カットソー','夏','fold',1,3,3,1),Cl('ポロシャツ','夏','fold',1,3,3,1),Cl('キャミソール','夏','fold',1,2,2,1),Cl('タンクトップ','夏','fold',1,2,2,1,{old:true}),Cl('ロングスカート','夏','fold',1,4,3,1),
+      Cl('フリース','冬','fold',1,3,3,2),Cl('タートルネック','冬','fold',1,3,3,1),Cl('スウェット','通年','fold',1,3,3,2),Cl('パジャマ','通年','fold',1,3,3,1),
+      Sm('靴下','通年',1,1),Sm('厚手の靴下','冬',1,1),Sm('ネクタイ','通年',2,1),Sm('サングラス','夏',1,1),Sm('ストール','夏',2,1),Sm('ニット帽','冬',1,1),
+      Bg('ショルダーバッグ','通年',3,2),Bg('紙袋の束','通年',3,2,{old:true}),Dc('家の契約書',1,1),Dc('年金手帳',1,1),Bk('文庫本',1,2),Bk('文庫本',1,2),Sm('余ったUSBケーブル','通年',1,1,{old:true}),Sm('電源コード','通年',2,1),Sm('スマホの充電器','通年',1,1)],
+    arrivals:[
+      {m:5,d:1,title:'春夏物が届いた',text:'通販で頼んでいた春夏物が届いた。',items:[Cl('リネンシャツ','夏','hang',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Bg('かごバッグ','夏',3,2)]},
+      {m:7,d:10,title:'夏のセールで買い物',text:'セールでつい買ってしまった。',items:[Cl('ワンピース','夏','hang',1,5,3,1),Sm('水着','夏',2,1),Sm('折りたたみ日傘','夏',2,1)]},
+      {m:8,d:10,title:'夏休みに読む本',text:'夏休みに読もうと文庫本を買った。',items:[Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('新刊の単行本',1,3)]},
+      {m:11,d:20,title:'冬物を買い足した',text:'寒くなる前に冬物を買い足した。',items:[Cl('カーディガン','冬','fold',1,3,3,2),Cl('ヒートテック','冬','fold',1,3,3,1),Cl('ヒートテック','冬','fold',1,3,3,1),Sm('マフラー','冬',2,1)]},
+      {m:1,d:2,title:'福袋を開けた',text:'初売りの福袋。思ったよりたくさん入っていた。',items:[Cl('パーカー','通年','fold',1,3,3,2),Bg('ボディバッグ','通年',2,2),Sm('ニット帽','冬',1,1),Sm('手袋','冬',1,1)]},
+      {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。なくさないようにしまおう。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]},
+  oshiire:{name:'和室の押し入れ',desc:'天袋・上段・下段。布団や季節の家電など大物が中心。',money:3000,hangers:0,boxes:[],
+    zones:[{k:'ten',name:'天袋',type:'shelf',w:12,h:3,acc:1,grav:true,deep:true},{k:'up',name:'上段',type:'shelf',w:12,h:6,acc:3,grav:true,deep:true},{k:'low',name:'下段',type:'shelf',w:12,h:6,acc:2,grav:true,deep:true}],
+    items:[Bi('敷き布団','通年',6,2),Bi('掛け布団','冬',6,3),Bi('毛布','冬',5,2),Bi('タオルケット','夏',5,1),Bi('来客用の布団','通年',6,3,{old:true}),Bi('扇風機','夏',3,4),Bi('電気ヒーター','冬',3,3),
+      Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('パジャマ','通年','fold',1,3,3,1),
+      Sm('靴下','通年',1,1),Sm('靴下','通年',1,1),Sm('救急セット','通年',2,1),Sm('電池','通年',1,1),
+      Bg('旅行バッグ','通年',5,3),Bg('紙袋の束','通年',3,2,{old:true}),Dc('年賀状の束',2,1),Dc('保険証券',1,1),Dc('アルバム',2,1),Bk('古い漫画',1,2,{old:true}),Bk('古い漫画',1,2,{old:true}),Bk('古い漫画',1,2,{old:true}),Sm('延長コード','通年',2,1),Sm('古い電源コード','通年',2,1,{old:true})],
+    arrivals:[
+      {m:7,d:3,title:'サーキュレーターを買った',text:'暑さに負けてサーキュレーターを買った。',items:[Bi('サーキュレーター','夏',2,3)]},
+      {m:11,d:20,title:'こたつを出したい',text:'こたつ布団とひざ掛けを買った。',items:[Bi('こたつ布団','冬',6,3),Cl('ひざ掛け','冬','fold',1,3,3,1)]},
+      {m:1,d:2,title:'福袋を開けた',text:'初売りの福袋。部屋着が多めだった。',items:[Cl('ブランケット','冬','fold',1,3,3,1),Sm('ルームソックス','冬',1,1),Bg('エコバッグ','通年',2,2)]},
+      {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]},
+  tansu:{name:'洋服ダンス',desc:'小棚・吊り部分・引き出し3段。服と小物が中心。',money:2000,hangers:1,boxes:['kobako'],
+    zones:[{k:'shelf',name:'上の小棚',type:'shelf',w:8,h:2,acc:1,grav:true},{k:'pipe',name:'吊り部分',type:'pipe',w:8,h:5,acc:3,grav:true},{k:'d1',name:'引き出し（上）',type:'shelf',w:8,h:3,acc:3,grav:false},{k:'d2',name:'引き出し（中）',type:'shelf',w:8,h:3,acc:3,grav:false},{k:'d3',name:'引き出し（下）',type:'shelf',w:8,h:3,acc:2,grav:false}],
+    items:[Cl('スーツ','通年','hang',2,4,4,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワンピース','夏','hang',1,5,3,1,H),Cl('コート','冬','hang',2,5,4,2,H),
+      Cl('Tシャツ','夏','fold',1,3,3,1),Cl('ポロシャツ','夏','fold',1,3,3,1),Cl('セーター','冬','fold',1,3,3,2),Cl('カーディガン','冬','fold',1,3,3,1),Cl('ジーンズ','通年','fold',1,4,4,1),Cl('肌着','通年','fold',1,2,2,1),Cl('肌着','通年','fold',1,2,2,1),
+      Sm('靴下','通年',1,1),Sm('靴下','通年',1,1),Sm('ネクタイ','通年',2,1),Sm('ネクタイ','通年',2,1),Sm('ハンカチ','通年',1,1),Sm('腕時計','通年',1,1),Sm('手袋','冬',1,1),Sm('余った充電ケーブル','通年',1,1,{old:true}),
+      Bg('クラッチバッグ','通年',3,1),Bg('麦わら帽子','夏',2,2),Dc('年金手帳',1,1),Dc('クリーニングの控え',1,1,{old:true})],
+    arrivals:[
+      {m:5,d:1,title:'春夏物が届いた',text:'通販で頼んでいた春夏物が届いた。',items:[Cl('リネンシャツ','夏','hang',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1)]},
+      {m:7,d:10,title:'夏のセールで買い物',text:'セールでつい買ってしまった。',items:[Cl('ワンピース','夏','hang',1,5,3,1),Sm('水着','夏',2,1)]},
+      {m:11,d:20,title:'冬物を買い足した',text:'寒くなる前に冬物を買い足した。',items:[Cl('ダウンジャケット','冬','hang',3,4,4,2),Cl('セーター','冬','fold',1,3,3,2),Sm('マフラー','冬',2,1)]},
+      {m:1,d:2,title:'福袋を開けた',text:'初売りの福袋。',items:[Cl('パーカー','通年','fold',1,3,3,2),Sm('ニット帽','冬',1,1),Bg('ボディバッグ','通年',2,2)]},
+      {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]}
+};
+CLOSETS.nidan={name:'2段のクローゼット',desc:'ハンガーパイプが上下2段。シャツは並べやすいが、丈の長い服はかけられない。',money:2500,hangers:4,boxes:[],
+  zones:[{k:'top',name:'枕棚',type:'shelf',w:12,h:2,acc:1,grav:true,deep:true},{k:'pipe1',name:'上のパイプ',type:'pipe',w:12,h:4,acc:2,grav:true},{k:'pipe2',name:'下のパイプ',type:'pipe',w:12,h:4,acc:3,grav:true},{k:'floor',name:'床',type:'shelf',w:12,h:3,acc:2,grav:true,deep:true}],
+  items:[Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ブラウス','夏','hang',1,3,3,1,H),Cl('ポロシャツ','夏','hang',1,3,3,1,H),Cl('ジャケット','通年','hang',2,3,4,1,H),Cl('カーディガン','冬','hang',1,3,3,1,H),Cl('スラックス','通年','hang',1,4,4,1,H),
+    Cl('ワンピース','夏','hang',1,5,3,1,H),Cl('ロングコート','冬','hang',2,5,4,2,H),Cl('ダウンジャケット','冬','hang',3,4,4,2,H),
+    Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('ジーンズ','通年','fold',1,4,4,1),
+    Sm('ネクタイ','通年',2,1),Sm('ネクタイ','通年',2,1),Sm('靴下','通年',1,1),Sm('靴下','通年',1,1),Sm('ハンカチ','通年',1,1),Sm('ベルト','通年',2,1),Sm('手袋','冬',1,1),
+    Bg('ビジネスバッグ','通年',4,2),Bg('リュック','通年',3,3),Dc('給与明細の束',2,1),Dc('保証書',1,1)],
+  arrivals:[
+    {m:5,d:1,title:'春夏物が届いた',text:'通販で頼んでいた春夏物が届いた。',items:[Cl('リネンシャツ','夏','hang',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1)]},
+    {m:7,d:10,title:'夏のセールで買い物',text:'セールでつい買ってしまった。',items:[Cl('ワンピース','夏','hang',1,5,3,1),Sm('サングラス','夏',1,1)]},
+    {m:11,d:20,title:'冬物を買い足した',text:'寒くなる前に冬物を買い足した。',items:[Cl('ニットジャケット','冬','hang',2,3,4,1),Cl('ヒートテック','冬','fold',1,3,3,1),Sm('マフラー','冬',2,1)]},
+    {m:1,d:2,title:'福袋を開けた',text:'初売りの福袋。',items:[Cl('パーカー','通年','fold',1,3,3,2),Sm('ニット帽','冬',1,1),Bg('ボディバッグ','通年',2,2)]},
+    {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]};
+CLOSETS.simple={name:'枕棚とパイプのクローゼット',desc:'枕棚とハンガーパイプだけ。服の下の床に衣装ケースを並べられる。',money:3000,hangers:3,boxes:['case'],
+  zones:[{k:'top',name:'枕棚',type:'shelf',w:12,h:3,acc:1,grav:true,deep:true},{k:'pipe',name:'ハンガーパイプ（下は床）',type:'pipe',w:12,h:10,acc:3,grav:true}],
+  items:[Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ワイシャツ','通年','hang',1,3,3,1,H),Cl('ブラウス','夏','hang',1,3,3,1,H),Cl('ワンピース','夏','hang',1,5,3,1,H),Cl('ジャケット','通年','hang',2,3,4,1,H),Cl('ダウンコート','冬','hang',3,4,4,2,H),Cl('ウールコート','冬','hang',2,5,4,2,H),Cl('スラックス','通年','hang',1,4,4,1,H),
+    Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('Tシャツ','夏','fold',1,3,3,1),Cl('セーター','冬','fold',1,3,3,2),Cl('セーター','冬','fold',1,3,3,2),Cl('ジーンズ','通年','fold',1,4,4,1),Cl('チノパン','通年','fold',1,4,4,1),Cl('ハーフパンツ','夏','fold',1,3,3,1),Cl('パジャマ','通年','fold',1,3,3,1),
+    Sm('ハンカチ','通年',1,1),Sm('ハンカチ','通年',1,1),Sm('靴下','通年',1,1),Sm('靴下','通年',1,1),Sm('ベルト','通年',2,1),Sm('手袋','冬',1,1),Sm('マフラー','冬',2,1),Sm('USBケーブル','通年',1,1),Sm('余った電源コード','通年',2,1,{old:true}),
+    Bg('リュック','通年',3,3),Bg('トートバッグ','通年',4,2),Dc('保証書',1,1),Dc('説明書の束',2,1),Bk('文庫本',1,2)],
+  arrivals:CLOSETS.closet.arrivals};
+CLOSETS.walkin={name:'ウォークインクローゼット',desc:'広い枕棚・長いパイプ・広い床。物も多い。',money:4000,hangers:3,boxes:['case','kobako'],
+  zones:[{k:'top',name:'枕棚',type:'shelf',w:16,h:3,acc:1,grav:true,deep:true},{k:'pipe',name:'ハンガーパイプ',type:'pipe',w:16,h:6,acc:3,grav:true},{k:'floor',name:'床',type:'shelf',w:16,h:4,acc:2,grav:true,deep:true}],
+  items:[...CLOSETS.closet.items,Cl('ドレス','夏','hang',1,6,3,1,H),Cl('喪服','通年','hang',2,5,4,1,H),Cl('浴衣','夏','fold',1,3,3,1),Cl('スキーウェア','冬','fold',1,4,4,2),Bg('ボストンバッグ','通年',5,3)],
+  arrivals:CLOSETS.closet.arrivals};
+CLOSETS.shosai={name:'書斎の棚',desc:'4段のオープン棚。書類や小物、家電が中心。ファイルボックスが大事。',money:2500,hangers:0,boxes:['file'],
+  zones:[{k:'s1',name:'いちばん上の棚',type:'shelf',w:10,h:3,acc:1,grav:true},{k:'s2',name:'2段目',type:'shelf',w:10,h:3,acc:3,grav:true},{k:'s3',name:'3段目',type:'shelf',w:10,h:3,acc:3,grav:true},{k:'s4',name:'いちばん下の棚',type:'shelf',w:10,h:4,acc:2,grav:true}],
+  items:[Dc('確定申告の控え',2,1),Dc('保険の書類',1,1),Dc('年金の書類',1,1),Dc('家電の説明書',2,1),Dc('家電の説明書',2,1),Dc('学校のプリント',1,1,{old:true}),Dc('通帳',1,1),Dc('賃貸の契約書',1,1),Dc('レシートの束',2,1,{old:true}),Dc('アルバム',2,1),Dc('年賀状の束',2,1),
+    Sm('文房具','通年',2,1),Sm('ケーブル類','通年',2,1),Sm('充電器','通年',1,1),Sm('USBメモリ','通年',1,1),Sm('USBケーブル','通年',1,1),Sm('延長コード','通年',2,1),Sm('ACアダプター','通年',1,1),Sm('使わないHDMIケーブル','通年',1,1,{old:true}),Sm('ハンコ','通年',1,1),Sm('カイロ','冬',1,1),
+    Bg('PCケース','通年',3,1),Bg('トートバッグ','通年',4,2),Bi('プリンター','通年',4,3),Bi('卓上扇風機','夏',2,2),Bi('電気ストーブ','冬',3,3),Cl('ひざ掛け','冬','fold',1,3,3,1),
+    Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('新刊の単行本',1,3),Bk('新刊の単行本',1,3),Bk('新刊の単行本',1,3),Bk('漫画',1,2),Bk('漫画',1,2),Bk('漫画',1,2),Bk('漫画',1,2),Bk('図鑑',2,3)],
+  arrivals:[
+    {m:5,d:1,title:'新年度の書類',text:'新年度の書類が届いた。',items:[Dc('健康診断の結果',1,1),Dc('住民税の通知',1,1)]},
+    {m:6,d:20,title:'新刊が出た',text:'待っていた新刊が2冊出た。',items:[Bk('新刊の単行本',1,3),Bk('新刊の単行本',1,3)]},
+    {m:7,d:10,title:'夏のボーナスで買い物',text:'暑さ対策にサーキュレーターを買った。',items:[Bi('サーキュレーター','夏',2,3)]},
+    {m:9,d:15,title:'文庫フェア',text:'本屋の文庫フェアで3冊買った。',items:[Bk('文庫本',1,2),Bk('文庫本',1,2),Bk('文庫本',1,2)]},
+    {m:12,d:10,title:'年末の新刊',text:'年末に新刊と漫画の続きが出た。',items:[Bk('新刊の単行本',1,3),Bk('漫画',1,2),Bk('漫画',1,2)]},
+    {m:11,d:20,title:'冬支度',text:'ヒーターと手袋を買った。',items:[Bi('セラミックヒーター','冬',2,3),Sm('手袋','冬',1,1)]},
+    {m:1,d:2,title:'年賀状が届いた',text:'今年の年賀状。',items:[Dc('今年の年賀状',2,1)]},
+    {m:2,d:16,title:'確定申告の書類',text:'確定申告の書類がまとまった。',items:[Dc('源泉徴収票',1,1),Dc('医療費の領収書',2,1)]}]};
+
+/* 収納の奥行き（1マス＝約10cm）。押し入れは深く、タンスと書斎の棚は浅い */
+for(const[k,c]of Object.entries(CLOSETS))for(const z of c.zones)if(z.dp==null)z.dp={oshiire:8,tansu:4,shosai:4}[k]||6;
+
+function buildEvents(k){
+  const c=CLOSETS[k];
+  const ev=[
+    {d:0,kind:'start',title:'引っ越しの日',text:'新しい部屋に引っ越してきた。段ボールから出した物が部屋に広がっている。収納の形に合わせて、しまう場所を考えよう。足りない道具は100均で。',items:c.items,boxes:c.boxes,due:dayOf(4,11)},
+    {d:dayOf(5,15),kind:'koromo',season:'夏',title:'衣替え（夏へ）',text:'暖かくなってきた。夏物を取り出しやすい所へ、冬物は上の棚など手の届きにくい所へ移そう。かさばる物は圧縮袋で小さくなる。',due:dayOf(5,31)},
+    {d:dayOf(6,1),kind:'humid',title:'梅雨入り',text:'じめじめした季節になった。9月末までは湿気の季節。収納の段ごとに除湿剤を置こう（100均で買える。約2か月で使い切り）。',due:dayOf(6,14)},
+    {d:dayOf(8,1),kind:'humid2',title:'夏の湿気',text:'6月に置いた除湿剤は、そろそろ使い切るころ。中身を確かめて、使い切った物は交換しよう。'},
+    {d:dayOf(10,15),kind:'koromo',season:'冬',title:'衣替え（冬へ）',text:'朝晩が冷えてきた。冬物を取り出しやすい所に出して、夏物をしまおう。',due:dayOf(10,31)},
+    {d:dayOf(12,26),kind:'check',title:'年末の大掃除',text:'今年のうちに、出しっぱなしの物をなくして、季節に合った場所にしまおう。',due:dayOf(12,31)},
+    {d:LAST,kind:'final',title:'一年の最後の日',text:'今日が一年の最後の日。寝ると、一年の結果が出ます。'}
+  ];
+  for(const a of c.arrivals)ev.push({d:dayOf(a.m,a.d),kind:'arrive',title:a.title,text:a.text+'しまう場所を決めよう。',items:a.items,due:dayOf(a.m,a.d)+7});
+  ev.sort((a,b)=>a.d-b.d);
+  return ev.map(e=>({...e,fired:false}));
+}
+
+/* ---- 物の絵（線画のSVG。物の名前と種類から選ぶ） ---- */
+const cir=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
+const ICON={
+  shirt:'M8 3L4 5 2 10l3 1 1-2v12h12V9l1 2 3-1-2-5-4-2M8 3l4 4 4-4M12 7v14',
+  tshirt:'M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-7 2-8 0z',
+  sweater:'M8 4L4 6 2 18h3l2-8v10h10V10l2 8h3L20 6l-4-2c-1 2-7 2-8 0zM7 18h10',
+  coat:'M8 3L4 5 3 21h4V10M17 10v11h4L20 5l-4-2-4 5-4-5M7 21h10M12 8v13',
+  jacket:'M8 3L4 5 3 17h4v4h10v-4h4L20 5l-4-2-4 6-4-6M12 9v12',
+  dress:'M9 3h6l-1 5 5 13H5l5-13zM10 8h4',
+  skirt:'M7 5h10l3 15H4zM7 8h10',
+  pants:'M6 3h12l1 18h-5l-2-12-2 12H5zM6 6h12',
+  shorts:'M5 6h14l1 10h-6l-2-5-2 5H4z',
+  blanket:'M4 6h16v12H4zM4 10h16M4 14h16',
+  hanky:'M5 5h14v14H5zM5 5l14 14M5 9h4V5',
+  sock:'M9 3h6v9l3 4c1 2-1 5-3 4l-6-3c-2-1-2-3 0-4zM9 6h6',
+  belt:'M2 10h20v4H2zM8 9h4v6H8z',
+  tie:'M10 3h4l-1 3 2 10-3 4-3-4 2-10z',
+  glove:'M7 21V9a5 5 0 0 1 10 0v12zM15 13l3-2c1 0 2 1 1 2l-4 4M7 17h10',
+  scarf:'M6 4h12v5H6zM13 9v11h4V9',
+  hat:'M3 17h18M6 17c0-6 2-9 6-9s6 3 6 9',
+  glasses:cir(7,13,3)+cir(17,13,3)+'M10 13h4M2 11l2 1M22 11l-2 1',
+  watch:cir(12,12,5)+'M9 3h6v4M9 21h6v-4M12 10v2l1 1',
+  swim:'M6 4l2 6h8l2-6M8 10l-1 5h10l-1-5',
+  umbrella:'M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0',
+  battery:'M7 6h10v14H7zM10 4h4v2M12 10v5M9.5 12.5h5',
+  firstaid:'M4 7h16v12H4zM9 7V5h6v2M12 10v6M9 13h6',
+  pen:'M4 20l3-1 11-11-2-2L5 17zM14 6l2 2',
+  cable:'M7 3v5M11 3v5M6 8h6v3a3 3 0 0 1-6 0zM9 14v3a4 4 0 0 0 8 0V7',
+  cord:'M3 7h5v4H3zM8 8h2M8 10h2M5 11v3c0 4 4 4 6 2s5-6 8-2v5',
+  usb:'M9 3h6v6H9zM8 9h8v9a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2zM11 5v2M13 5v2',
+  stamp:'M9 4h6v7H9zM6 11h12v4H6zM5 19h14',
+  backpack:'M7 8a5 5 0 0 1 10 0v12H7zM9 14h6v4H9zM10 4V3h4v1',
+  suitcase:'M4 7h16v13H4zM9 7V4h6v3M8 7v13M16 7v13',
+  tote:'M5 9h14l-1 11H6zM9 9V6a3 3 0 0 1 6 0v3',
+  briefcase:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',
+  handbag:'M5 10h14l-2 9H7zM8 10a4 4 0 0 1 8 0',
+  doc:'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7',
+  album:'M5 4h13v16H5zM8 4v16M11 9h5v5h-5z',
+  passbook:'M6 4h12v16H6zM9 8h6M9 11h6',
+  cards:'M5 8h12v12H5zM8 5h12v12',
+  book:'M7 3h10v18H7zM9 3v18M11 7h4',
+  manga:'M6 3h12v18H6zM9 7h6v4H9z',
+  bigbook:'M4 4h16v17H4zM7 4v17M10 9h7',
+  futon:'M3 8h18v4H3zM3 12h18v4H3zM6 8v8M18 8v8',
+  fan:cir(12,10,6)+'M12 10l3-4M12 10l-4-1M12 10l1 5M12 16v4M8 21h8',
+  heater:'M5 5h14v13H5zM8 9h8M8 12h8M8 15h8M7 18v2M17 18v2',
+  printer:'M7 8V4h10v4M4 8h16v8H4zM7 13h10v7H7z',
+  drawer:'M2 4h12v16H2zM2 11h12M8 13h13v6H8zM21 14.5v3M15 7.5h6M19 5.5l2 2-2 2',
+  lidbox:'M2 3h20v3H2zM3 10h18v10H3zM12 18v-5M9.5 15.5L12 13l2.5 2.5',
+  basket:'M3 9h18l-2 10H5zM6 9l2-4M18 9l-2-4M8 12v5M12 12v5M16 12v5',
+  tray:'M3 9h18v8H3zM9 9v8M15 9v8',
+  filebox:'M7 3h10v18H7zM7 8l10-4M10 12h4',
+  stand:'M4 20h16M6 20V9l3-1v12M11 20V7l3-1v14M16 20V5l3-1v16',
+  pocket:'M5 5h14v16H5zM5 10h14M5 15h14M12 5V2',
+  bookend:'M7 4v16h11',
+  hanger:'M12 7a2 2 0 1 1 2-2M12 7v2L3 16c-1 1 0 2 1 2h16c1 0 2-1 1-2l-9-7',
+  pack:'M5 3h14v18H5zM5 6h14'+cir(12,13,2.5),
+  shook:'M15 6a3 3 0 1 0-3 3v6a3 3 0 1 1-3 3',
+  dryh:'M12 2v3M8 5h8v15H8zM8 10h8M12 13c-1.5 2-1.5 3.5 0 3.5s1.5-1.5 0-3.5',
+  binder:'M8 3h11v18H8zM5 7h5M5 12h5M5 17h5M12 8h4',
+  dry:'M7 8h10v12H7zM7 12h10M12 2c-2 3-2 4 0 4s2-1 0-4'
+};
+const has=(n,...ws)=>ws.some(w=>n.includes(w));
+function iconKey(o){
+  const n=o.name;
+  if(o.cat==='box')return{case_s:'drawer',case:'drawer',case_l:'drawer',case_f:'lidbox',lid:'lidbox',kago:'basket',kobako:'tray',file:'filebox',stand:'stand',pocket:'pocket',binder:'binder'}[o.kind]||'drawer';
+  if(o.cat==='tool')return o.kind==='bookend'?'bookend':o.kind==='dryh'?'dryh':'dry';
+  if(o.cat==='cloth'){
+    if(has(n,'Tシャツ','カットソー','キャミ','タンク','肌着','パジャマ'))return'tshirt';
+    if(has(n,'コート','ダウン','スキー'))return'coat';
+    if(has(n,'ジャケット','スーツ','喪服'))return'jacket';
+    if(has(n,'ワンピース','ドレス','浴衣'))return'dress';
+    if(has(n,'スカート'))return'skirt';
+    if(has(n,'ハーフパンツ'))return'shorts';
+    if(has(n,'ジーンズ','チノ','スラックス'))return'pants';
+    if(has(n,'ひざ掛け','ブランケット'))return'blanket';
+    if(has(n,'シャツ','ブラウス'))return'shirt';
+    return'sweater';
+  }
+  if(o.cat==='small'){
+    if(has(n,'コード'))return'cord';
+    if(has(n,'USBメモリ'))return'usb';
+    if(has(n,'ケーブル','充電','アダプター'))return'cable';
+    if(has(n,'靴下','ソックス'))return'sock';
+    if(has(n,'ベルト'))return'belt';if(has(n,'ネクタイ'))return'tie';if(has(n,'手袋'))return'glove';
+    if(has(n,'マフラー','ストール'))return'scarf';if(has(n,'帽'))return'hat';if(has(n,'サングラス'))return'glasses';
+    if(has(n,'時計'))return'watch';if(has(n,'水着'))return'swim';if(has(n,'傘'))return'umbrella';if(has(n,'電池'))return'battery';
+    if(has(n,'救急'))return'firstaid';if(has(n,'文房具'))return'pen';if(has(n,'ハンコ'))return'stamp';
+    return'hanky';
+  }
+  if(o.cat==='bag'){
+    if(has(n,'リュック'))return'backpack';if(has(n,'スーツケース','旅行','ボストン'))return'suitcase';
+    if(has(n,'帽子'))return'hat';if(has(n,'PC','クラッチ','ビジネス'))return'briefcase';
+    if(has(n,'ショルダー','ボディ','ハンド'))return'handbag';return'tote';
+  }
+  if(o.cat==='doc'){if(has(n,'アルバム'))return'album';if(has(n,'通帳','手帳'))return'passbook';if(has(n,'年賀状','レシート'))return'cards';return'doc'}
+  if(o.cat==='book'){if(has(n,'漫画'))return'manga';if(has(n,'図鑑'))return'bigbook';return'book'}
+  if(o.cat==='big'){if(has(n,'扇風機','サーキュレーター'))return'fan';if(has(n,'ヒーター','ストーブ'))return'heater';if(has(n,'プリンター'))return'printer';return'futon'}
+  return'hanky';
+}
+const picK=(k,s)=>`<svg class="pic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const pic=(o,s)=>picK(iconKey(o),s);
+
+/* ---- 状態 ---- */
+let S=null,Cz=28,undo=[],Q=[],cart={},openBox=null,lastXY=null,lastPtr='mouse',pend=null;
+const CL=()=>CLOSETS[S.ck];
+const Z=k=>CL().zones.find(z=>z.k===k);
+const byId=id=>S.items.find(o=>o.id===id);
+const sk=o=>({'夏':'sum','冬':'win','通年':'all'})[o.season];
+function mk(d){const o={...d,id:'i'+(S.nid++),loc:{t:'room'},rot:false,comp:false};if(o.cat==='cloth'&&!o.hasHanger)o.hasHanger=false;return o}
+const mkBox=k=>mk({cat:'box',kind:k,name:BOX[k].name,season:'通年'});
+const hg=o=>(o.cat==='cloth'&&o.form==='hang')||(o.cat==='bag'&&!!o.hook)||(o.cat==='box'&&!!BOX[o.kind].hang)||(o.cat==='tool'&&o.kind==='dryh');
+const hW=o=>o.cat==='cloth'?o.hangW:o.cat==='box'?BOX[o.kind].fw:o.w,hL=o=>o.cat==='cloth'?o.len:o.cat==='box'?BOX[o.kind].fh:o.cat==='tool'?o.h:o.h+1;
+function base(o){let w,h;if(o.cat==='box'){w=BOX[o.kind].fw;h=BOX[o.kind].fh}else if(o.cat==='cloth'){w=o.fw;h=o.fh}else{w=o.w;h=o.h}if(o.comp)h=Math.max(1,Math.ceil(h/2));return[w,h]}
+/* 物の奥行き（マス）。データに dp があればそれを使う */
+function dp0(o){
+  if(o.dp)return o.dp;const n=o.name||'';
+  switch(o.cat){
+    case'box':return BOX[o.kind].dp||3;
+    case'cloth':return o.fh>=2?3:2;
+    case'small':return has(n,'救急','マフラー','ストール','延長','ケーブル類','文房具')?2:1;
+    case'bag':return has(n,'スーツケース','旅行','ボストン')?5:has(n,'麦わら')?4:has(n,'クラッチ','PC','ビジネス','ボディ','エコ')?1:2;
+    case'doc':return has(n,'通帳','手帳','控え','保証書','年賀状','レシート','源泉')?2:3;
+    case'book':return has(n,'図鑑','単行本')?3:2;
+    case'big':return has(n,'布団','毛布','タオルケット')?7:has(n,'プリンター')?4:has(n,'卓上')?2:3;
+    case'tool':return o.kind==='bookend'?2:1;
+  }
+  return 2;
+}
+/* 横向き（turn）にすると、横幅と奥行きが入れ替わる */
+function dpOf(o){if(hg(o))return 5;return o.turn?base(o)[0]:dp0(o)}
+function fsz(o){if(hg(o))return[hW(o),1];let[w,h]=base(o);if(o.turn)w=dp0(o);return o.rot?[h,w]:[w,h]}
+/* 棚では正面から見た幅×高さ。箱の中では上から見た幅×奥行き（高さは段で数える） */
+function size(o,box){if(box===undefined&&o.loc&&o.loc.t==='box')box=byId(o.loc.b);if(box&&!hg(o)){if(isBinder(o))return[2,1];if(BOX[box.kind].ih===1)return fsz(o);return[fsz(o)[0],dpOf(o)]}return fsz(o)}
+const turnable=o=>!hg(o)&&!isBinder(o)&&dp0(o)!==base(o)[0];
+const zdp=z=>z.dp||6;
+function layerFor(it,z,view){if(!z.deep)return'f';if(dpOf(it)>Math.floor(zdp(z)/2))return'a';return view==='b'?'b':'f'}
+const isBinder=o=>o&&o.cat==='box'&&o.kind==='binder';
+const rotatable=o=>(o.cat!=='box'||isBinder(o))&&o.cat!=='tool'&&!hg(o);
+const lay=o=>o.loc.d||'f';
+const occ=l=>S.items.filter(o=>o.loc.t===l.t&&(l.t==='zone'?o.loc.z===l.z&&(l.d===undefined||l.d==='a'||lay(o)==='a'||lay(o)===l.d):o.loc.b===l.b));
+let VIEW={};
+const viewOf=z=>z.deep?(VIEW[z.k]||'f'):'f';
+function frontOver(zk,x,y,w,h,me){return occ({t:'zone',z:zk,d:'f'}).find(o=>o!==me&&!hangIn(o)&&over({x,y,w,h},rect(o)))||null}
+function drawerBack(o){const z=Z(o.loc.z);if(z.type!=='shelf'||z.grav||z.h<3)return false;const r=rect(o);return r.y+r.h-1<Math.floor(z.h/2)}
+const hangIn=o=>o.loc.t==='zone'&&hg(o)&&Z(o.loc.z).type==='pipe';
+const rsz=o=>hangIn(o)?[hW(o),hL(o)]:size(o);
+const asHang=(o,l)=>hg(o)&&l.t==='zone'&&Z(l.z).type==='pipe';
+const over=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+const rect=o=>{const[w,h]=rsz(o);return{x:o.loc.x,y:o.loc.y,w,h}};
+function hit(me,l,x,y,w,h,excl){const mh=me?asHang(me,l):false;for(const o of occ(l)){if(o===me||o===excl)continue;if(hangIn(o)!==mh)continue;const[ow,oh]=rsz(o);if(x<o.loc.x+ow&&o.loc.x<x+w&&y<o.loc.y+oh&&o.loc.y<y+h)return o}return null}
+function supported(me,l,x,y,w,h,excl){if(y+h>=Z(l.z).h)return true;for(const o of occ(l)){if(o===me||o===excl)continue;const[ow]=rsz(o);if(o.loc.y===y+h&&o.loc.x<x+w&&x<o.loc.x+ow)return true}return false}
+function where(l){if(l.t==='zone')return Z(l.z).name+(l.d==='b'?'の奥':'');if(l.t==='box'){const b=byId(l.b);return `「${b.name}」の中`}return l.t==='hand'?'手の中':'部屋'}
+const no=why=>({ok:false,why});
+function check(it,t){
+  const[w,h]=size(it);
+  if(t.t==='zone'){
+    const z=Z(t.z);
+    if(z.type==='pipe'){
+      if(hg(it)){
+        if(t.x<0||t.x+w>z.w)return no('パイプからはみ出します');
+        if(hL(it)>z.h)return no(it.cat==='cloth'?`丈が長くて、${z.name}にはかけられません（たたむか、ほかのパイプへ）`:`大きくて、${z.name}にはつるせません`);
+        if(it.cat==='cloth'&&!it.hasHanger&&S.hangers<1)return no('ハンガーが足りません（100均で買えます）');
+        if(it.cat==='bag'&&!it.hasHook&&(S.hooks||0)<1)return no('S字フックが足りません（100均で買えます）');
+        const o=hit(it,{t:'zone',z:z.k,d:'f'},t.x,0,w,hL(it));if(o)return no(`「${o.name}」とぶつかります`);
+        return{ok:true};
+      }
+      /* ハンガーの服以外は、パイプの下の空いた所に置ける（棚と同じ決まり） */
+    }
+    if(hg(it))return no(it.cat==='cloth'?'ハンガーの服はパイプへ。棚に置くなら「たたむ」':it.cat==='box'||it.cat==='tool'?`${it.name}はパイプにかけて使います`:'フックの鞄はパイプへ。棚に置くなら「フックから外す」');
+    if(t.x<0||t.y<0||t.x+w>z.w||t.y+h>z.h)return no('はみ出します');
+    if(dpOf(it)>zdp(z)){const alt=it.turn?dp0(it):base(it)[0];return no(`奥行きが足りません（${it.name}は奥行き${dpOf(it)*10}cm、${z.name}は${zdp(z)*10}cm）${turnable(it)&&alt<=zdp(z)?'。「横向きにする」と入ります':''}`)}
+    const lz={t:'zone',z:z.k,d:layerFor(it,z,t.d)};
+    const o=hit(it,lz,t.x,t.y,w,h);if(o)return no(`「${o.name}」とぶつかります`);
+    if(z.grav&&!supported(it,lz,t.x,t.y,w,h))return no('下に支えがなく、落ちてしまいます');
+    if(lz.d==='b'){const fo=frontOver(z.k,t.x,t.y,w,h,it);if(fo)return no(`手前に「${fo.name}」があって、奥に手が届きません`)}
+    return{ok:true,d:lz.d};
+  }
+  const b=byId(t.b),bd=BOX[b.kind];
+  if(it.cat==='box'){
+    if(!isBinder(it))return no('箱の中に箱は入れられません');
+    if(isBinder(b))return no('バインダーの中にバインダーは入れられません');
+  }
+  {const rb=reachBlock(b);if(rb)return no(rb.why)}
+  if(hg(it))return no(it.cat==='cloth'?'たたんでから入れましょう':'フックから外してから入れましょう');
+  {const[bw,bh]=size(it,b);
+  if(t.x<0||t.y<0||t.x+bw>bd.iw||t.y+bh>bd.ih)return no('はみ出します');
+  const iz=bd.iz||1;
+  if(iz===1){const o=hit(it,{t:'box',b:b.id},t.x,t.y,bw,bh);if(o)return no(`「${o.name}」とぶつかります`);return{ok:true,lv:0}}
+  /* 高さのある箱：上に重ねられる（下の物の一番高い所に乗る）。重い物を服に乗せると、つぶれて減点 */
+  const ov=occ({t:'box',b:b.id}).filter(o=>o!==it&&over({x:t.x,y:t.y,w:bw,h:bh},rect(o)));
+  const lv=Math.max(0,...ov.map(o=>(o.loc.lv||0)+thick(o)));
+  if(lv+thick(it)>iz)return no(`高さが足りません（${bd.name}は${iz}段まで。${it.name}は${thick(it)}段分）`);
+  return{ok:true,lv}}
+}
+/* 箱の中での厚み（段）＝正面から見た高さ。圧縮すると半分、立てると幅の分 */
+function thick(o){return fsz(o)[1]}
+const coverTop=o=>o.loc.t==='box'?occ({t:'box',b:o.loc.b}).filter(p=>p!==o&&(p.loc.lv||0)>(o.loc.lv||0)&&over(rect(o),rect(p))).sort((a,b)=>(b.loc.lv||0)-(a.loc.lv||0))[0]||null:null;
+const covered=o=>!!coverTop(o);
+/* 重さ（1軽い〜5とても重い）。箱は中身の分も重くなる */
+function wt(o){
+  if(o.wt)return o.wt;const n=o.name||'';
+  switch(o.cat){
+    case'cloth':return o.fh>=2||has(n,'コート','ダウン')?2:1;
+    case'book':return has(n,'図鑑')?3:2;
+    case'bag':return has(n,'スーツケース','旅行','ボストン')?5:has(n,'リュック','ビジネス','PC')?3:2;
+    case'big':return has(n,'プリンター','ヒーター','ストーブ','扇風機','サーキュレーター')&&!has(n,'卓上')?5:3;
+    case'box':return(BOX[o.kind].fh>=3?2:1)+occ({t:'box',b:o.id}).reduce((a,p)=>a+wt(p),0);
+  }
+  return 1;
+}
+const WTN=o=>['','軽い','ふつうの重さ','重い','重い','とても重い'][Math.min(5,wt(o))];
+/* すぐ上に乗っている物 */
+function onTop(B){
+  if(B.loc.t==='zone'){if(hangIn(B)||!Z(B.loc.z).grav)return[];const r=rect(B);return occ(B.loc).filter(p=>p!==B&&!hangIn(p)&&p.loc.y+rect(p).h===r.y&&p.loc.x<r.x+r.w&&r.x<p.loc.x+rect(p).w)}
+  if(B.loc.t==='box'){const top=(B.loc.lv||0)+thick(B);return occ({t:'box',b:B.loc.b}).filter(p=>p!==B&&(p.loc.lv||0)===top&&over(rect(B),rect(p)))}
+  return[];
+}
+function loadOn(B,seen=new Set()){let s=0;for(const p of onTop(B)){if(seen.has(p))continue;seen.add(p);s+=wt(p)+loadOn(p,seen)}return s}
+/* つぶれ：服の上に重い物（鞄・本・箱・家電など）を乗せる、服を重ねすぎる、鞄の上に重さがかかる */
+function crushBy(B){
+  if(B.cat!=='cloth'&&B.cat!=='bag')return null;
+  const tops=onTop(B);if(!tops.length)return null;
+  if(B.cat==='cloth'){const h=tops.find(p=>p.cat!=='cloth'&&p.cat!=='small'&&wt(p)>=2);if(h)return h;return loadOn(B)>6?tops[0]:null}
+  return loadOn(B)>3?tops.slice().sort((a,b)=>wt(b)-wt(a))[0]:null;
+}
+const crushed=o=>!!crushBy(o);
+const crushSet=()=>new Set(S.items.filter(crushed).map(o=>o.id));
+/* ぐらつき：下の支えが真ん中まで届いていない、半分も支えられていない、または下の物がぐらついている */
+function unstable(o,seen=new Set()){
+  if(!o||o.loc.t!=='zone'||hangIn(o))return false;const z=Z(o.loc.z);if(!z.grav)return false;
+  const r=rect(o);if(r.y+r.h>=z.h||seen.has(o))return false;seen.add(o);
+  const below=occ(o.loc).filter(q=>q!==o&&!hangIn(q)&&q.loc.y===r.y+r.h&&q.loc.x<r.x+r.w&&r.x<q.loc.x+rect(q).w);
+  let cols=0,mn=1e9,mx=-1e9;
+  for(let x=r.x;x<r.x+r.w;x++)if(below.some(q=>x>=q.loc.x&&x<q.loc.x+rect(q).w)){cols++;mn=Math.min(mn,x);mx=Math.max(mx,x)}
+  const c=r.x+r.w/2;
+  if(!(mn<c&&c<mx+1)||cols*2<r.w)return true;
+  return below.some(q=>unstable(q,seen));
+}
+/* ごちゃまぜ：1つの箱に3種類以上 */
+function mixed(b){if(!b||b.cat!=='box')return false;return new Set(occ({t:'box',b:b.id}).filter(o=>o.cat!=='tool').map(o=>o.cat==='box'?'doc':o.cat)).size>=3}
+function locFrom(it,t,r){return{t:t.t,x:t.x,y:t.t==='zone'&&Z(t.z).type==='pipe'&&hg(it)?0:t.y,...(t.t==='zone'?{z:t.z,d:r.d||'f'}:{b:t.b,lv:r.lv||0})}}
+function reachBlock(b){if(!b)return null;let p=lidBlocked(b);if(p)return{p,why:`上に「${p.name}」が乗っていて、${b.name}のフタが開きません`};p=boxFront(b);if(p)return{p,why:`手前に「${p.name}」があって、${b.name}に手が届きません`};return b.loc.t==='box'?reachBlock(byId(b.loc.b)):null}
+function wrinkleAt(it,l,x,y,w,h){
+  /* 置いたときに、吊るした服と下の物が重なるか */
+  if(l.t!=='zone'||Z(l.z).type!=='pipe')return null;
+  const mh=asHang(it,l),a={x,y,w,h};if(mh&&it.cat!=='cloth')return null;
+  return occ(l).find(o=>o!==it&&hangIn(o)!==mh&&(mh||o.cat==='cloth')&&over(a,rect(o)))||null;
+}
+const standing=o=>{const[w,h]=size(o);return(o.cat==='book'||isBinder(o))&&h>w};
+function leanOK(o,seen){
+  /* 立てた本は、左右どちらかに支え（壁・本以外の物・寝かせた本・支えのある本）が要る */
+  seen.add(o);const r=rect(o),z=Z(o.loc.z),by=r.y+r.h-1;
+  for(const x of [r.x-1,r.x+r.w]){
+    if(x<0||x>=z.w)return true;
+    const p=occ(o.loc).find(q=>q!==o&&!hangIn(q)&&over({x,y:by,w:1,h:1},rect(q)));
+    if(!p)continue;
+    if(!standing(p))return true;
+    if(!seen.has(p)&&leanOK(p,seen))return true;
+  }
+  return false;
+}
+const fallen=o=>o.loc.t==='zone'&&standing(o)&&!leanOK(o,new Set());
+const wrinkled=o=>o.cat==='cloth'&&hangIn(o)&&occ(o.loc).some(p=>!hangIn(p)&&over(rect(o),rect(p)));
+function boxFront(b){if(!b||b.loc.t!=='zone'||lay(b)!=='b')return null;const r=rect(b);return frontOver(b.loc.z,r.x,r.y,r.w,r.h,b)}
+function lidBlocked(b){
+  if(!b||b.loc.t!=='zone'||BOX[b.kind].open!=='lid')return null;
+  const r=rect(b);return occ(b.loc).find(o=>o!==b&&!hangIn(o)&&o.loc.y+rect(o).h===r.y&&o.loc.x<r.x+r.w&&r.x<o.loc.x+rect(o).w)||null;
+}
+/* 箱の中の奥行き：升目の上半分が「奥」、下半分が「手前」 */
+const hasDepth=bd=>bd.open!=='pocket'&&bd.ih>=3;
+function inBack(o){const b=byId(o.loc.b),bd=BOX[b.kind];if(!hasDepth(bd))return false;const[,h]=size(o);return o.loc.y+h-1<Math.floor(bd.ih/2)}
+const isDry=o=>o.cat==='tool'&&(o.kind==='dry'||o.kind==='dryh');
+const DRY_DAYS=60;
+const dryLeft=o=>o.since==null?DRY_DAYS:DRY_DAYS-(S.day-o.since);
+const humid=()=>S.day>=dayOf(6,1)&&S.day<=dayOf(9,30);
+function zoneOf(o){return o.loc.t==='zone'?o.loc.z:o.loc.t==='box'&&byId(o.loc.b)?zoneOf(byId(o.loc.b)):null}
+const dryOn=zk=>S.items.some(o=>isDry(o)&&o.loc.t==='zone'&&o.loc.z===zk&&dryLeft(o)>0);
+function blockers(it){
+  if(it.loc.t!=='zone'||!Z(it.loc.z).grav)return[];
+  const[w]=rsz(it);
+  return occ(it.loc).filter(o=>{if(o===it)return false;const[ow,oh]=rsz(o);return o.loc.y+oh===it.loc.y&&o.loc.x<it.loc.x+w&&it.loc.x<o.loc.x+ow&&!supported(o,o.loc,o.loc.x,o.loc.y,ow,oh,it)});
+}
+
+/* ---- 評価 ---- */
+const rel=o=>o.season==='通年'?'all':o.season===S.season?'on':'off';
+const PT={all:[0,1,2,2],on:[0,0,2,2],off:[0,2,1,0]};
+function boxAcc(b){
+  /* 箱の中の取り出しやすさ（箱がしまわれていなければ null）。バインダーは入れた箱から数える */
+  if(!b)return null;
+  if(b.loc.t==='zone'){let a=Z(b.loc.z).acc;if(lay(b)==='b')a--;if(drawerBack(b))a--;if(lidBlocked(b)||boxFront(b))a--;if(b.turn&&BOX[b.kind].open==='drawer')a--;return a}
+  if(b.loc.t==='box'){const a=boxAcc(byId(b.loc.b));return a==null?null:a-(inBack(b)?1:0)-(covered(b)?1:0)}
+  return null;
+}
+function accOf(o){
+  if(o.loc.t==='zone'){let a=Z(o.loc.z).acc;if(lay(o)==='b')a--;if(drawerBack(o))a--;return Math.max(1,a)}
+  if(o.loc.t==='box'){let a=boxAcc(byId(o.loc.b));if(a==null)return 0;if(inBack(o))a--;if(covered(o))a--;return Math.max(1,a)}
+  return 0;
+}
+function stats(){
+  const g=S.items.filter(o=>o.cat!=='box'&&o.cat!=='tool'&&o.loc.t!=='gone');let st=0,pt=0;const out=[],inBad=[],offBad=[],damp=[];
+  for(const o of g){const a=accOf(o);if(!a){out.push(o);continue}st++;const r=rel(o);let p=PT[r][a];if(humid()&&!dryOn(zoneOf(o))){damp.push(o);p=Math.max(0,p-1)}pt+=p;if(r==='on'&&a===1)inBad.push(o);if(r==='off'&&a===3)offBad.push(o)}
+  /* きれいさ：しまった物（箱・道具も）のうち、散らかって見える物が多いほど下がる */
+  const wr=[],fl=[],cr=[],un=[],bare=[],loose=[],mix=[];let n=0,mess=0;
+  for(const o of S.items){
+    if((o.loc.t!=='zone'&&o.loc.t!=='box')||!zoneOf(o))continue;
+    n++;const bx=o.loc.t==='box'?byId(o.loc.b):null;let m=false;const add=a=>{a.push(o);m=true};
+    if(wrinkled(o))add(wr);if(fallen(o)||(bx&&fallen(bx)))add(fl);if(crushed(o))add(cr);if(unstable(o)||(bx&&unstable(bx)))add(un);
+    if(o.cat==='small'&&o.loc.t==='zone')add(bare);if(o.cat==='doc'&&o.loc.t==='zone')add(loose);if(bx&&mixed(bx))add(mix);
+    if(m)mess++;
+  }
+  return{total:g.length,stored:st,place:g.length?Math.round(st/g.length*100):100,use:st?Math.round(pt/(2*st)*100):0,tidy:n?Math.round((n-mess)/n*100):100,out,inBad,offBad,damp,wr,fl,cr,un,bare,loose,mix};
+}
+const names=a=>a.slice(0,3).map(o=>`「${esc(o.name)}」`).join('')+(a.length>3?`ほか${a.length-3}点`:'');
+function comments(st){const c=[];
+  if(st.out.length)c.push(`部屋にまだ${st.out.length}点出ています：${names(st.out)}`);
+  if(st.inBad.length)c.push(`今の季節の物が手の届きにくい所にあります：${names(st.inBad)}`);
+  {const sh=S.items.filter(o=>o.cat==='box'&&lidBlocked(o)&&occ({t:'box',b:o.id}).length);if(sh.length)c.push(`上に物が乗っていてフタが開かない箱があります：${names(sh)}`)}
+  {const tb=S.items.filter(o=>o.cat==='box'&&o.turn&&o.loc.t==='zone'&&BOX[o.kind].open==='drawer');if(tb.length)c.push(`横向きで引き出しが開けにくいケースがあります：${names(tb)}`)}
+  if(st.damp.length){const zs=[...new Set(st.damp.map(o=>Z(zoneOf(o)).name))];c.push(`湿気の季節なのに、除湿剤が効いていない段があります（${zs.join('・')}）：${st.damp.length}点が湿気を吸っています`)}
+  if(st.cr.length)c.push(`重い物が上に乗って、つぶれています：${names(st.cr)}`);
+  if(st.un.length)c.push(`ぐらぐらして不安定です（下の物の真ん中に乗せる）：${names(st.un)}`);
+  if(st.fl.length)c.push(`横に支えがなくて、本やバインダーが倒れています：${names(st.fl)}`);
+  if(st.wr.length)c.push(`服の裾が下の物に当たって、しわになっています：${names(st.wr)}`);
+  if(st.bare.length)c.push(`小物がむき出しで、散らかって見えます（小物入れ・かごにまとめる）：${names(st.bare)}`);
+  if(st.loose.length)c.push(`書類が束のままで、散らかって見えます（バインダー・ファイルボックスへ）：${names(st.loose)}`);
+  if(st.mix.length){const bs=[...new Set(st.mix.map(o=>byId(o.loc.b)))];c.push(`中がごちゃまぜの箱があります（3種類以上）：${names(bs)}`)}
+  {const cv=S.items.filter(o=>o.loc.t==='box'&&covered(o)&&rel(o)==='on');if(cv.length)c.push(`今の季節の物が、箱の中で下になっています：${names(cv)}`)}
+  if(st.offBad.length)c.push(`季節外れの物が取り出しやすい所を使っています：${names(st.offBad)}`);
+  return c}
+const meters=st=>`<div class="meter"><span>しまえた</span><div class="gauge"><i style="width:${st.place}%"></i></div><b>${st.place}%</b></div><div class="meter"><span>使いやすさ</span><div class="gauge"><i style="width:${st.use}%"></i></div><b>${st.use}%</b></div><div class="meter"><span>きれいさ</span><div class="gauge"><i style="width:${st.tidy}%"></i></div><b>${st.tidy}%</b></div>`;
+function judge(g){
+  const e=S.ev[g],st=stats(),sc=Math.round(st.place*.5+st.use*.25+st.tidy*.25),stars=sc>=90?3:sc>=70?2:sc>=40?1:0;
+  S.results.push({ev:g,title:e.title,day:S.day,place:st.place,use:st.use,tidy:st.tidy,stars});
+  S.goals=S.goals.filter(x=>x!==g);
+  log(`「${e.title}」の結果 ${star(stars)}`);
+  const c=comments(st);
+  showModal(`<h2>${esc(e.title)}の結果</h2><p class="stars">${star(stars)}</p>${meters(st)}<ul class="note">${c.length?c.map(x=>`<li>${x}</li>`).join(''):'<li>文句なし。きれいに片付いています。</li>'}</ul><div class="row"><button class="red" data-act="close">つづける</button></div>`);
+}
+
+/* ---- 時間と日にち ---- */
+function log(s){S.log.unshift({d:S.day,m:S.min,s});S.log.length=Math.min(S.log.length,40)}
+function tip(s){$('#tip').textContent=s}
+let toastT;
+function warn(s,id){
+  tip(s);const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200);
+  if(id)requestAnimationFrame(()=>{const el=document.querySelector(`.it[data-id="${id}"]`);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}});
+}
+function save(){if(S.preview)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function act(cost,fn){
+  if(S.min+cost>END){warn(`${fmtT(S.min+cost)}になってしまいます。今日はもう寝ましょう`);return false}
+  undo.push(JSON.stringify(S));if(undo.length>40)undo.shift();
+  S.min+=cost;S.worked[S.day]=1;fn();save();render();return true;
+}
+function fire(ev,i){
+  const added=[];
+  (ev.items||[]).forEach(d=>{const o=mk(d);S.items.push(o);added.push(o.name)});
+  (ev.boxes||[]).forEach(k=>{const o=mkBox(k);S.items.push(o);added.push(o.name)});
+  if(ev.kind==='koromo')S.season=ev.season;
+  if(ev.due!=null)S.goals.push(i);
+  log(ev.title);
+  showModal(`<p class="evdate">${fmtD(ev.d)}</p><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>${added.length?`<p class="note">部屋に出てきた物：${added.map(esc).join('、')}</p>`:''}${ev.due!=null?`<p><b>目標：${fmtD(ev.due)}までに片付ける</b></p>`:''}<div class="row"><button class="red" data-act="close">はじめる</button></div>`);
+}
+function fireDue(){S.ev.forEach((e,i)=>{if(!e.fired&&e.d<=S.day){e.fired=true;fire(e,i)}})}
+function step(){
+  if(S.day>=LAST){final();return false}
+  S.day++;S.min=startMin(S.day);compactOrder();
+  if(dateOf(S.day).getDate()===1){S.money+=1000;log('今月の収納予算 ¥1,000 が入った')}
+  for(const g of [...S.goals])if(S.day>S.ev[g].due)judge(g);
+  fireDue();return true;
+}
+function final(){
+  S.ended=true;save();
+  const avg=S.results.length?S.results.reduce((a,r)=>a+r.stars,0)/S.results.length:0;
+  showModal(`<h2>一年おつかれさまでした</h2><p>${esc(CL().name)}で過ごした一年の結果です。</p><table class="evl">${S.results.map(r=>`<tr><td>${fmtD(r.day)}</td><td>${esc(r.title)}</td><td class="stars" style="font-size:16px">${star(r.stars)}</td><td>しまえた ${r.place}%・使いやすさ ${r.use}%${r.tidy!=null?`・きれいさ ${r.tidy}%`:''}</td></tr>`).join('')}</table><p class="stars">平均 ${avg.toFixed(1)} / 3</p><div class="row"><button class="red" data-act="title">別の収納で遊ぶ</button><button data-act="close">片付いた収納を眺める</button></div>`,true);
+}
+
+/* ---- 操作 ---- */
+function hold(o){
+  if(S.hand===o.id)return;
+  pend=null;if(lastPtr==='touch')lastXY=null;
+  if(S.hand){const h=byId(S.hand);h.loc={t:'room'}}
+  S.hand=null;
+  if(o.loc.t==='box'){const rb=reachBlock(byId(o.loc.b));if(rb){warn(rb.why,rb.p.id);return}const ct=coverTop(o);if(ct){save();render();warn(`上に「${ct.name}」が重なっているので取れません。先に上の物をどかしましょう`,ct.id);return}}
+  if(o.loc.t==='zone'&&lay(o)==='b'){const r=rect(o),fo=frontOver(o.loc.z,r.x,r.y,r.w,r.h,o);if(fo){save();render();warn(`手前に「${fo.name}」があって取れません。先に手前をどかしましょう`,fo.id);return}}
+  const bl=blockers(o);
+  if(bl.length){save();render();warn(`上に「${bl[0].name}」が乗っているので取れません`,o.id);return}
+  o.from=o.loc.t;o.loc={t:'hand'};S.hand=o.id;tip(`「${o.name}」を持った。置きたい所をクリック`);save();render();
+}
+function placeAt(it,t){
+  const r=check(it,t);if(!r.ok){warn(r.why);return false}
+  const pre=crushSet();
+  return act(3,()=>{
+    if(t.t==='zone'&&Z(t.z).type==='pipe'&&hg(it)){if(it.cat==='cloth'&&!it.hasHanger){S.hangers--;it.hasHanger=true}if(it.cat==='bag'&&!it.hasHook){S.hooks=(S.hooks||0)-1;it.hasHook=true}}
+    it.loc=locFrom(it,t,r);
+    if(S.hand===it.id)S.hand=null;
+    if(isDry(it)&&it.loc.t==='zone'&&it.since==null)it.since=S.day;
+    const wo=wrinkleAt(it,it.loc,...Object.values(rect(it)));
+    const nc=S.items.filter(o=>crushed(o)&&!pre.has(o.id)),un=unstable(it);
+    if(standing(it)&&fallen(it))warn(`置いたけれど、横に支えがないので「${it.name}」が倒れました（減点）。ブックエンドや壁ぎわへ`);
+    else if(wo)warn(`しまったけれど、${asHang(it,it.loc)?`「${it.name}」の裾が「${wo.name}」`:`「${wo.name}」の裾が「${it.name}」`}に当たって、しわになります（減点）`);
+    else if(nc.length)warn(`「${nc[0].name}」の上に重い物が乗って、つぶれます（減点）`,nc[0].id);
+    else if(un)warn(`「${it.name}」はぐらぐらして不安定です（減点）。下の物の真ん中に乗せましょう`,it.id);
+    else tip(`「${it.name}」を${where(it.loc)}に${it.loc.lv?`重ねて（${it.loc.lv+1}段目）`:''}しまった（3分）`);
+  });
+}
+function boxFit(it,box){
+  const bd=BOX[box.kind],orig=it.rot;
+  let best=null;const ot=!!it.turn;
+  for(const r of rotatable(it)&&!isBinder(it)?[orig,!orig]:[orig])for(const tn of turnable(it)?[ot,!ot]:[ot]){
+    it.rot=r;it.turn=tn;const[w,h]=size(it,box);
+    for(let y=0;y+h<=bd.ih;y++)for(let x=0;x+w<=bd.iw;x++){const t={t:'box',b:box.id,x,y},c=check(it,t);if(c.ok&&(!best||c.lv<best.lv))best={ok:true,t,rot:r,turn:tn,lv:c.lv}}
+  }
+  it.rot=orig;it.turn=ot;if(best)return best;const c=check(it,{t:'box',b:box.id,x:0,y:0});
+  return{ok:false,why:c.ok||/ぶつかり|はみ出/.test(c.why)?`「${box.name}」にはもう入りません（すき間が足りない）`:c.why};
+}
+function autoPut(it,box){
+  openBox=box.id;const f=boxFit(it,box);
+  if(f.ok){it.rot=f.rot;it.turn=f.turn;return placeAt(it,f.t)}
+  render();warn(f.why,box.id);return false;
+}
+function tgtFrom(x0,y0,g,it){
+  const r=g.getBoundingClientRect(),c=+g.dataset.c,cx=Math.floor((x0-r.left)/c),cy=Math.floor((y0-r.top)/c);
+  const[w,h]=size(it,g.dataset.b?byId(g.dataset.b):null);let x=cx-Math.floor((w-1)/2),y=cy-Math.floor((h-1)/2);
+  if(g.dataset.b)return{t:'box',b:g.dataset.b,x,y};
+  const z=Z(g.dataset.z);
+  if(z.type==='pipe'&&hg(it))return{t:'zone',z:z.k,x,y:0,d:'f'};
+  const d=layerFor(it,z,viewOf(z));
+  if(z.grav){y=Math.max(0,Math.min(y,z.h-h));const free=yy=>x>=0&&x+w<=z.w&&!hit(it,{t:'zone',z:z.k,d},x,yy,w,h);if(free(y))while(y+1<=z.h-h&&free(y+1))y++}
+  return{t:'zone',z:z.k,x,y,d};
+}
+function gridClick(e,g){
+  const itEl=e.target.closest('.it'),hand=S.hand?byId(S.hand):null;
+  if(!hand){if(itEl){const o=byId(itEl.dataset.id);if(o.cat==='box'){openBox=o.id;render()}else hold(o)}return}
+  const io=itEl&&byId(itEl.dataset.id),boxT=io&&io!==hand&&io.cat==='box'&&(g.dataset.z||isBinder(io))&&(hand.cat!=='box'||(isBinder(hand)&&!isBinder(io)))?io:null;
+  const t=boxT?null:tgtFrom(e.clientX,e.clientY,g,hand);
+  if(lastPtr==='touch'){
+    /* 指のときは、1回目で置く場所を見せて、同じ所をもう一度タップしたら置く */
+    const key=boxT?'box:'+boxT.id:JSON.stringify(t);
+    if(pend!==key){pend=key;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY);$('#tip').textContent+='　→ もう一度タップで置く';return}
+  }
+  pend=null;if(lastPtr==='touch')lastXY=null;
+  if(boxT){autoPut(hand,boxT);return}
+  placeAt(hand,t);
+}
+function ghostAt(x0,y0){
+  const old=document.getElementById('ghost');
+  if(!S||!S.hand||!$('#ov').hidden){old&&old.remove();return}
+  const el=document.elementFromPoint(x0,y0),g=el&&el.closest('.grid');
+  if(!g){old&&old.remove();return}
+  const it=byId(S.hand),itEl=el.closest('.it');
+  document.querySelectorAll('.it.fit,.it.nofit').forEach(e=>e.classList.remove('fit','nofit'));
+  if(itEl){const o=byId(itEl.dataset.id);if(o&&o!==it&&o.cat==='box'&&(g.dataset.z||isBinder(o))&&(it.cat!=='box'||(isBinder(it)&&!isBinder(o)))){old&&old.remove();const f=boxFit(it,o);itEl.classList.add(f.ok?'fit':'nofit');tip(f.ok?`クリックで「${o.name}」の中に入れる（3分）`:`入りません：${f.why}`);return}}
+  const t=tgtFrom(x0,y0,g,it),r=check(it,t),c=+g.dataset.c,pipe=g.classList.contains('pipe')&&hg(it);
+  let[w,h]=size(it,t.t==='box'?byId(t.b):null);if(pipe)h=hL(it);
+  let gh=old;if(!gh||gh.parentNode!==g){old&&old.remove();gh=document.createElement('div');gh.id='ghost';g.appendChild(gh)}
+  const hw=w,hh=h;const wo=r.ok&&t.t==='zone'?wrinkleAt(it,t,t.x,t.y,hw,hh):null;
+  let sim=null;
+  if(r.ok&&!wo){const sv=it.loc,pre=crushSet();it.loc=locFrom(it,t,r);const nc=S.items.filter(o=>crushed(o)&&!pre.has(o.id));sim=nc.length?`置けますが、「${nc[0].name}」がつぶれます（減点）`:unstable(it)?'置けますが、ぐらぐらして不安定です（減点）':null;it.loc=sv}
+  gh.className='ghost '+(r.ok?(wo||sim?'warn':'ok'):'ng');
+  gh.style.cssText=`left:${t.x*c}px;top:${pipe?7:t.y*c}px;width:${w*c}px;height:${h*c-(pipe?8:0)}px`;
+  tip(r.ok?(wo?`置けますが、服の裾が「${wo.name}」に当たってしわになります（減点）`:sim?sim:r.lv?`ここに重ねられます（${r.lv+1}段目・3分）`:`ここに置けます（${where(t)}・3分）`):r.why);
+}
+const handItem=()=>S.hand?byId(S.hand):null;
+function doTurn(){const o=handItem();if(!o||!turnable(o))return;o.turn=!o.turn;tip(o.turn?`「${o.name}」を横向きにした（幅${fsz(o)[0]*10}cm・奥行き${dpOf(o)*10}cm）`:`「${o.name}」を正面向きに戻した`);save();render()}
+function doRot(){const o=handItem();if(!o||!rotatable(o))return;o.rot=!o.rot;save();render()}
+function doFold(){const o=handItem();if(!o||o.cat!=='cloth')return;if(o.comp){warn('圧縮袋から出してからにしましょう');return}
+  act(5,()=>{if(o.form==='hang'){o.form='fold';if(o.hasHanger){o.hasHanger=false;S.hangers++}tip(`「${o.name}」をたたんだ。ハンガーは1本戻った（5分）`)}else{o.form='hang';tip(`「${o.name}」をハンガーにかける形にした（5分）`)}o.rot=false})}
+function doComp(){const o=handItem();if(!o)return;if(!o.comp&&S.packs<1){warn('圧縮袋がありません（100均で買えます）');return}
+  act(5,()=>{o.comp=!o.comp;S.packs+=o.comp?-1:1;tip(o.comp?`「${o.name}」を圧縮袋に入れた（5分）`:`「${o.name}」を袋から出した（5分）`)})}
+function doHook(){const o=handItem();if(!o||o.cat!=='bag')return;act(1,()=>{if(o.hook){o.hook=false;if(o.hasHook){o.hasHook=false;S.hooks=(S.hooks||0)+1}tip(`「${o.name}」をフックから外した`)}else{o.hook=true;o.rot=false;tip(`「${o.name}」をフックでつるす形にした。パイプに置けます`)}})}
+function doToss(){const o=handItem();if(!o||!(o.old||isDry(o)))return;act(10,()=>{if(o.hasHanger)S.hangers++;if(o.hasHook)S.hooks=(S.hooks||0)+1;o.loc={t:'gone'};S.hand=null;log(`「${o.name}」をリサイクルに出した`);tip(`「${o.name}」を手放した（10分）`)})}
+function putDown(){const o=handItem();if(!o)return;pend=null;if(lastPtr==='touch')lastXY=null;o.loc={t:'room'};S.hand=null;save();render()}
+function doUndo(){if(!undo.length){warn('戻せる操作がありません（寝ると戻せなくなります）');return}S=JSON.parse(undo.pop());save();render();tip('1つ戻しました')}
+function buy(){
+  let total=0;const got=[];for(const g of GOODS){const q=cart[g.k]||0;if(q){total+=q*g.price;got.push(`${g.name}×${q}`)}}
+  const err=s=>{$('#shopMsg').textContent=s};
+  if(!total)return err('買う物を選んでください');
+  if(S.min<10*60)return err('100均は10時からです');
+  if(S.min+120>22*60)return err(`いまから行くと閉店（22時）に間に合いません。20時までに出かけましょう`);
+  if(total>S.money)return err('予算が足りません');
+  if(S.min+120>END)return err('今日はもう遅いです');
+  closeModal();
+  act(120,()=>{S.money-=total;for(const g of GOODS){const q=cart[g.k]||0;if(!q)continue;if(BOX[g.k])for(let i=0;i<q;i++)S.items.push(mkBox(g.k));else if(g.k==='hanger')S.hangers+=5*q;else if(g.k==='pack')S.packs+=2*q;else if(g.k==='hook')S.hooks=(S.hooks||0)+4*q;else if(g.k==='bookend')for(let i=0;i<2*q;i++)S.items.push(mk({cat:'tool',kind:'bookend',name:'ブックエンド',season:'通年',w:1,h:2}));else if(g.k==='dry')for(let i=0;i<2*q;i++)S.items.push(mk({cat:'tool',kind:'dry',name:'除湿剤',season:'通年',w:1,h:1}));else if(g.k==='dryh')for(let i=0;i<2*q;i++)S.items.push(mk({cat:'tool',kind:'dryh',name:'つるす除湿剤',season:'通年',w:1,h:3}))}
+    log(`100均で買い物：${got.join('、')}（¥${total}）`);tip(`100均から帰ってきた（2時間）。買った物は部屋に置いてあります`)});
+  cart={};
+}
+
+/* ---- 画面 ---- */
+function itemHTML(o,c,pipe,extra){
+  pipe=pipe&&hg(o);let[w,h]=size(o);if(pipe)h=hL(o);
+  const fs=Math.max(9,Math.min(13,Math.round(c*.42)));
+  const tiny=w===1&&h<=2&&o.cat!=='box',row1=h===1&&w>=2&&!pipe;
+  const ps=Math.max(12,Math.min(40,Math.round(Math.min(w*c,h*c-(pipe?8:0))*(tiny?.72:.55))));
+  let label=pic(o,ps)+(tiny?'':`<span class="nm">${esc(o.name)}</span>`);
+  if(o.cat==='box')label+=`<small>${occ({t:'box',b:o.id}).length}点</small>`;
+  const lv=o.loc.t==='box'?o.loc.lv||0:0;if(lv)label+=`<small>${lv+1}段目</small>`;
+  const relN={all:'一年中使う',on:'今の季節に使う',off:'季節外れ'}[rel(o)];
+  const wrk=pipe&&wrinkled(o);if(wrk)label+='<small>しわ</small>';const fal=fallen(o);if(fal)label+='<small>倒れ</small>';
+  const crs=crushed(o);if(crs)label+='<small>つぶれ</small>';const uns=unstable(o);if(uns)label+='<small>ぐらつき</small>';if(o.turn&&o.loc.t==='zone')label+='<small>横向き</small>';if(o.cat==='box'&&mixed(o))label+='<small>ごちゃまぜ</small>';
+  const bo=o.cat==='box'?' b-'+BOX[o.kind].open:o.cat==='tool'?' k-'+o.kind+(isDry(o)&&dryLeft(o)<=0?' spent':''):'';
+  if(isDry(o)&&o.loc.t==='zone')label+=dryLeft(o)>0?`<small>あと${dryLeft(o)}日</small>`:'<small>使い切り</small>';
+  const cls=`it${tiny?' tiny':''}${row1?' row1':''}${extra?' '+extra:''}${bo}${wrk?' wr':''}${fal?' fall':''}${crs?' crush':''}${uns?' unst':''}${o.hook&&pipe?' hooked':''}${pipe?' hung':''} c-${o.cat} s-${sk(o)}${o.cat==='cloth'?' f-'+o.form:''}${o.old?' old':''}${o.comp?' comp':''}${o.id===openBox?' open':''}${lv?' stk':''}${o.loc.t==='box'&&covered(o)?' under':''}`;
+  return `<div class="${cls}" data-id="${o.id}" title="${esc(`${o.name}｜${CATN[o.cat]}｜${o.season}｜${relN}｜奥行き${dpOf(o)*10}cm｜${WTN(o)}${o.cat==='cloth'&&o.form==='fold'?`｜厚み${thick(o)}段`:''}`)}" style="${lv?`z-index:${3+lv};`:''}left:${o.loc.x*c+1+lv*2}px;top:${(pipe?7:o.loc.y*c)+1-lv*2}px;width:${w*c-2}px;height:${h*c-2-(pipe?8:0)}px;font-size:${fs}px">${label}</div>`;
+}
+function renderTop(){
+  const t=dateOf(S.day);
+  $('#hDate').textContent=`${t.getFullYear()}年${fmtD(S.day)}`;$('#hTime').textContent=fmtT(S.min);$('#hOff').textContent=isOff(S.day)?'休みの日':'仕事のあと';
+  $('#hSeason').textContent=`${S.season}物の季節${humid()?'・湿気の季節':''}`;$('#hMoney').textContent=`予算 ¥${S.money.toLocaleString()}`;$('#hHanger').textContent=`ハンガー ${S.hangers}本`;$('#hHook').textContent=`S字フック ${S.hooks||0}個`;$('#hPack').textContent=`圧縮袋 ${S.packs}枚`;
+  const s0=startMin(S.day);$('#dayfill').style.width=Math.max(0,Math.min(100,(S.min-s0)/(END-s0)*100))+'%';
+  $('.daybar').style.top=$('.top').offsetHeight+'px';
+}
+const MOB=matchMedia('(max-width:860px)');
+function renderCloset(){
+  const cl=CL(),maxW=Math.max(...cl.zones.map(z=>z.w)),st=$('#stage'),mob=MOB.matches;
+  Cz=Math.max(mob?10:20,Math.min(40,Math.floor((st.clientWidth-(mob?40:30))/maxW)));
+  drawCloset(cl);
+  if(mob){
+    /* スマホは収納全体が画面に収まる大きさにする（升目以外の高さを測ってから合わせ直す） */
+    const sumH=cl.zones.reduce((a,z)=>a+z.h,0),other=$('#closet').offsetHeight-sumH*Cz,avail=st.clientHeight-12-($('#tip').offsetHeight||20)-8;
+    const fit=Math.max(10,Math.min(Cz,Math.floor((avail-other)/sumH)));
+    if(fit!==Cz){Cz=fit;drawCloset(cl)}
+    if(openBox){const el=document.querySelector(`#closet .it[data-id="${openBox}"]`);if(el)el.scrollIntoView({block:'nearest',inline:'nearest'})}
+  }
+}
+function drawCloset(cl){
+  $('#closet').innerHTML=`<div class="ctitle">${esc(cl.name)} <small>奥行き${zdp(cl.zones[0])*10}cm</small></div>`+cl.zones.map(z=>{
+    const cur=viewOf(z),nb=z.deep?S.items.filter(o=>o.loc.t==='zone'&&o.loc.z===z.k&&lay(o)==='b').length:0,drw=z.type==='shelf'&&!z.grav&&z.h>=3;
+    const tog=z.deep?`<span class="lay"><button data-act="lay" data-z="${z.k}" data-d="f" class="${cur==='f'?'on':''}" aria-pressed="${cur==='f'}">手前</button><button data-act="lay" data-z="${z.k}" data-d="b" class="${cur==='b'?'on':''}" aria-pressed="${cur==='b'}">奥${nb?`（${nb}）`:''}</button></span>`:'';
+    return `<div class="zlab"><b>${z.name}${humid()?(dryOn(z.k)?' <span class="acc dry">除湿中</span>':' <span class="acc damp">湿気に注意</span>'):''}${drw?' <span class="acc">上が奥・下が手前</span>':''}</b>${tog}<span class="acc">${ACCN[z.acc]}</span></div><div class="grid zone ${z.type}${cur==='b'?' view-b':''}${drw?' drawer':''}" data-z="${z.k}" data-c="${Cz}" style="--c:${Cz}px;--back:${Math.floor(z.h/2)*Cz}px;width:${z.w*Cz}px;height:${z.h*Cz}px">${occ({t:'zone',z:z.k}).map(o=>itemHTML(o,Cz,z.type==='pipe',z.deep&&lay(o)!=='a'&&lay(o)!==cur?'other-'+lay(o):'')).join('')}</div>`}).join('');
+}
+function hint(o){
+  const base={cloth:o.form==='hang'?'ハンガーパイプにかけます（ハンガー1本）。':'棚にそのまま、または衣装ケース・ボックス・かごの中へ。上に重い物（鞄・本・箱など）を乗せるとつぶれます。',small:'そのまま置けるが、むき出しだと散らかって見える（きれいさが下がる）。小物入れ・かごにまとめるときれい。',doc:'束のまま置くと散らかって見える（きれいさが下がる）。バインダーにとじるか、ファイルボックス・書類スタンドに立てるときれい。',bag:o.hook?'S字フックでパイプにつるします（フック1個）。':'棚や床、フタ付きボックスへ。「フックにかける」でパイプにもつるせる。',book:'棚に立てて置きます。横に支え（ブックエンド・壁・ほかの物）がないと倒れます。寝かせれば倒れません。',tool:o.kind==='bookend'?'棚に立てて、本を横から支えます。':o.kind==='dryh'?`パイプにつるすと、その段の湿気を約2か月とります（あと${dryLeft(o)}日）。使い切ったら手放して交換。`:`棚や床に置くと、その段の湿気を約2か月とります（あと${dryLeft(o)}日）。使い切ったら手放して交換。`,big:'棚や床へ。かさばるなら圧縮袋。',box:o.cat!=='box'?'':isBinder(o)?'書類をとじてまとめます。立てて棚に（横に支えが要る）、またはファイルボックス・書類スタンドの中へ（2マス分）。書類を持ってバインダーをクリックすると、とじられます。':BOX[o.kind].hang?'パイプにかけて、中に小物を入れられます（ハンガー不要）。':BOX[o.kind].open==='lid'?'棚や床に置いて使うフタ式。上に物を乗せるとフタが開きません。':BOX[o.kind].open==='drawer'?'棚や床に置いて使う引き出し式。上に物を乗せても開けられます。中で服を重ねられます。':'棚や床に置いて、中に物を入れられます。'}[o.cat];
+  const r={all:'一年中使う物です。',on:'今の季節に使うので、取り出しやすい所がおすすめ。',off:'季節外れなので、手の届きにくい所へ。'}[rel(o)];
+  return base+(o.cat==='box'?'':r);
+}
+function renderHand(){
+  const el=$('#hand'),o=handItem();
+  if(!o){el.classList.remove('on');el.innerHTML=`<h3>手元</h3><p class="note">部屋に出ている物を選ぶと手に持ちます。収納の中をクリックすると置けます。置いた物をクリックすると、また持てます。</p>`;return}
+  el.classList.add('on');const[w,h]=size(o);const b=[];
+  if(rotatable(o))b.push(`<button data-act="rot">向きを変える<kbd>R</kbd></button>`);
+  if(turnable(o))b.push(`<button data-act="turn">${o.turn?'正面向きに戻す':'横向きにする'}<kbd>T</kbd></button>`);
+  if(o.cat==='cloth'&&!o.comp)b.push(`<button data-act="fold">${o.form==='hang'?'たたむ':'ハンガーにかける'}<kbd>F</kbd><small>5分</small></button>`);
+  if(o.cat==='big'||(o.cat==='cloth'&&o.form==='fold'))b.push(`<button data-act="comp">${o.comp?'圧縮袋から出す':'圧縮袋に入れる'}<small>5分</small></button>`);
+  if(o.cat==='box'&&openBox!==o.id)b.push(`<button data-act="peek">中を見る</button>`);
+  if(o.cat==='bag')b.push(`<button data-act="hook">${o.hook?'フックから外す':'フックにかける'}<small>1分</small></button>`);
+  if(o.old||isDry(o))b.push(`<button data-act="toss">${isDry(o)?'捨てる':'手放す'}<small>10分</small></button>`);
+  b.push(`<button data-act="down">部屋に置く<kbd>Esc</kbd></button>`);
+  el.innerHTML=`<h3>手に持っている物</h3><div class="hold"><span class="sw s-${sk(o)}">${pic(o,22)}</span><div><b>${esc(o.name)}</b><br><small>${CATN[o.cat]}・${o.season}・大きさ${w}×${h}・奥行き${dpOf(o)*10}cm・${WTN(o)}${o.turn?'・横向き':''}${o.comp?'・圧縮中':''}${o.old?'・もう使っていない':''}</small></div></div><p class="note">${hint(o)}</p><div class="row">${b.join('')}</div>`;
+}
+function renderBox(){
+  const el=$('#boxv'),b=openBox&&byId(openBox);
+  document.body.classList.toggle('boxopen',!!b);
+  if(!b){openBox=null;el.hidden=true;return}
+  el.hidden=false;const bd=BOX[b.kind];let c=Math.max(18,Math.min(36,Math.floor((el.clientWidth-36)/bd.iw)));
+  if(MOB.matches){const mh=innerHeight*.58-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topH'))||70)-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockH'))||220);c=Math.max(14,Math.min(c,Math.floor((el.clientWidth-140)/bd.iw),Math.floor((Math.max(120,mh)-60)/bd.ih)))}
+  const dep=hasDepth(bd),lb=lidBlocked(b);
+  const iz=bd.iz||1;
+  const how={binder:'バインダー：書類の束をとじてまとめる。',drawer:'引き出し式：前に引き出して出し入れ。上に物を乗せても開けられる。',lid:'フタ式：上のフタを開けて出し入れ。上に物を乗せると開かない。',top:'上が開いている。',pocket:'ポケット式：パイプにかけて、正面から出し入れ。'}[bd.open];
+  el.innerHTML=`<h3>${esc(b.name)}の中 <small>（${where(b.loc)}）</small></h3><p class="note">${how}向いている物：${bd.acc.map(a=>CATN[a]).join('・')}。${dep?'手前ほど取り出しやすく、奥は取り出しにくい。':''}${iz>1?`高さ${iz}段：服どうしは上に重ねられる（下になった服は取り出しにくく、上をどかさないと取れない）。`:''}中の物をクリックすると取り出せます。</p>${lb?`<p class="err">上に「${esc(lb.name)}」が乗っていて、フタが開きません</p>`:''}${dep?'<div class="dep">奥</div>':''}<div class="grid boxin${dep?' deep':''}${lb?' shut':''}" data-b="${b.id}" data-c="${c}" style="--c:${c}px;--back:${Math.floor(bd.ih/2)*c}px;width:${bd.iw*c}px;height:${bd.ih*c}px">${occ({t:'box',b:b.id}).sort((p,q)=>(p.loc.lv||0)-(q.loc.lv||0)).map(o=>itemHTML(o,c,false)).join('')}</div>${dep?'<div class="dep">手前（取り出しやすい）</div>':''}<div class="row">${S.hand===b.id?'':`<button data-act="holdbox">箱ごと持つ</button>`}<button data-act="closebox">閉じる</button></div>`;
+}
+const inRoom=o=>o&&(o.loc.t==='room'||(o.loc.t==='hand'&&o.from==='room'));
+const CATORD=['cloth','small','bag','doc','book','big','box','tool'];
+function syncOrder(){
+  /* 部屋の物の並び：新しく出てきた物だけ後ろに足す。しまった物の場所は空けたまま（寝ると詰める） */
+  if(!S.order)S.order=[];
+  const have=new Set(S.order);
+  const add=S.items.filter(o=>inRoom(o)&&!have.has(o.id)).sort((a,b)=>CATORD.indexOf(a.cat)-CATORD.indexOf(b.cat));
+  for(const o of add)S.order.push(o.id);
+}
+function compactOrder(){if(S.order)S.order=S.order.filter(id=>inRoom(byId(id)))}
+function renderRoom(){
+  syncOrder();
+  const list=S.order.map(byId),n=list.filter(inRoom).length,gaps=list.length-n;
+  const sc=$('#room .cards'),top=sc?sc.scrollTop:0;
+  $('#room').innerHTML=`<h3>部屋に出ている物 <small>${n}点</small>${gaps?` <button class="mini-btn" data-act="compact">すき間を詰める</button>`:''}</h3>`+(n?`<div class="cards">${list.map(o=>{
+    if(!inRoom(o))return '<div class="card slot" aria-hidden="true"></div>';
+    const[w,h]=size(o),held=o.loc.t==='hand';
+    return `<button class="card${held?' held':''}" data-id="${o.id}"${held?' aria-pressed="true"':''}><span class="sw s-${sk(o)}">${pic(o,20)}</span><span class="nm">${esc(o.name)}${o.cat==='box'?` <small>中${occ({t:'box',b:o.id}).length}点</small>`:''}</span><span class="meta">${o.old?'<i class="sb s-old">古</i>':''}${o.season==='通年'?'':`<i class="sb s-${sk(o)}">${o.season}</i>`}${w}×${h}</span></button>`}).join('')}</div>`:'<p class="note">部屋はすっきり。全部しまえています。</p>');
+  const sc2=$('#room .cards');if(sc2)sc2.scrollTop=top;
+}
+function renderSide(){
+  const st=stats(),c=comments(st);
+  $('#score').innerHTML=`<h3>片付けの具合</h3>${meters(st)}${c.length?`<ul class="note">${c.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="note">きれいに片付いています。</p>'}`;
+  const nx=S.ev.find(e=>!e.fired);
+  $('#goals').innerHTML=`<h3>目標と予定</h3>${S.goals.map(g=>{const e=S.ev[g];return `<div class="goal"><b>${esc(e.title)}</b><small>${fmtD(e.due)}まで（あと${e.due-S.day}日）</small><button data-act="done" data-g="${g}">できた！見てもらう</button></div>`}).join('')||'<p class="note">いまは目標なし。</p>'}<p class="note">次の予定：${nx?`${fmtD(nx.d)} ${esc(nx.title)}`:'なし'}</p>`;
+  $('#logv').innerHTML=`<h3>できごと</h3><ul class="log">${S.log.slice(0,8).map(l=>`<li><time>${dateOf(l.d).getMonth()+1}/${dateOf(l.d).getDate()} ${fmtT(l.m)}</time>${esc(l.s)}</li>`).join('')}</ul>`;
+}
+function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1])}
+
+/* ---- 窓 ---- */
+function showModal(html,wide){Q.push({html,wide});if($('#ov').hidden)nextModal()}
+function nextModal(){const m=Q.shift();if(!m){$('#ov').hidden=true;return}$('#md').className='modal'+(m.wide?' wide':'');$('#md').innerHTML=m.html;$('#ov').hidden=false;$('#md').scrollTop=0;const b=$('#md button.red')||$('#md button');b&&b.focus({preventScroll:true})}
+const closeModal=nextModal;
+function shopHTML(){
+  let total=0;
+  const OT={drawer:'引き出し式',lid:'フタ式',top:'上が開いている',pocket:'つるす',binder:'とじる'};
+  const rows=GOODS.map(g=>{const q=cart[g.k]||0;total+=q*g.price;const bd=BOX[g.k];
+    const gp=bd?pic({cat:'box',kind:g.k,name:g.name},34):picK({hanger:'hanger',pack:'pack',hook:'shook',dry:'dry',dryh:'dryh',bookend:'bookend'}[g.k]||'tray',34);
+    return `<div class="gd"><span class="gp${bd?' c-box':' c-tool'}">${gp}</span><div><b>${g.name}</b>${bd?`<i class="otag o-${bd.open}">${OT[bd.open]}</i>`:''}<small>${g.note}</small></div><span class="price">¥${g.price}</span><div class="step"><button data-act="cart-" data-k="${g.k}" aria-label="減らす">−</button><b>${q}</b><button data-act="cart+" data-k="${g.k}" aria-label="増やす">＋</button></div></div>`}).join('');
+  return `<div class="shophd"><h2>100均</h2><span class="tag">¥110〜</span></div><p class="note">営業 10:00〜22:00。行って帰るまで2時間かかるので、20時までに出かけます。いま ${fmtT(S.min)}、予算 ¥${S.money.toLocaleString()}。</p>${rows}<div class="tot">合計 <b>¥${total.toLocaleString()}</b></div><p id="shopMsg" class="err"></p><div class="row"><button class="red" data-act="buy">買いに行く（2時間）</button><button data-act="close">やめる</button></div>`;
+}
+function calHTML(){
+  const evBy={};S.ev.forEach(e=>{(evBy[e.d]=evBy[e.d]||[]).push(e)});
+  const months=[4,5,6,7,8,9,10,11,12,1,2,3].map(m=>{
+    const y=m>=4?2027:2028,first=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let cells='';
+    for(let i=0;i<first;i++)cells+='<i></i>';
+    for(let dd=1;dd<=n;dd++){const d=dayOf(m,dd),e=evBy[d];cells+=`<i class="${[isOff(d)?'off':'',d<S.day?'past':'',S.worked[d]?'wk':'',e?'ev':'',d===S.day?'today':''].join(' ')}"${e?` title="${esc(e.map(x=>x.title).join('・'))}"`:''}>${dd}</i>`}
+    return `<div class="mon"><b>${y}年${m}月</b><div class="dgrid">${[...WD].map(w=>`<u>${w}</u>`).join('')}${cells}</div></div>`}).join('');
+  const rows=S.ev.map((e,i)=>{const r=S.results.find(x=>x.ev===i);const s=r?`<span class="stars" style="font-size:15px">${star(r.stars)}</span>`:S.goals.includes(i)?`取り組み中（${fmtD(e.due)}まで）`:e.fired?'済み':'予定';return `<tr><td>${fmtD(e.d)}</td><td>${esc(e.title)}</td><td>${s}</td></tr>`}).join('');
+  return `<h2>2027年度のカレンダー</h2><p class="note">赤い数字は休みの日（9時から片付けられる）、平日は仕事のあと19時から23時まで。青い点は予定、色のついた日は片付けをした日。毎月1日に収納予算 ¥1,000。</p><div class="months">${months}</div><table class="evl">${rows}</table><div class="row"><button class="red" data-act="close">閉じる</button></div>`;
+}
+const HELP=`<ul class="help note"><li>部屋に出ている物を選んで持ち、収納の中をクリックして置きます（1回3分）。<b>R</b>で向き、<b>F</b>でたたむ／ハンガーにかける。</li><li>棚の物は下に支えが必要です。上に物が乗っている物は取れません。下の物の真ん中に乗っていないと、ぐらぐらして減点。</li><li>収納にも物にも奥行きがあります。奥行きの深い物は入らないことも。<b>T</b>で横向きにすると入ることがありますが、横幅を取り、引き出しは開けにくくなります。</li><li>ハンガーの服はパイプへ（ハンガー1本）。パイプの下の空いた所には、箱や鞄なども置けます。服の裾が下の物に当たると、しわになって減点です。物はどこに置いてもかまいませんが、「きれいさ」で見られます：小物がむき出し、書類が束のまま、重い物の下でつぶれた服、ぐらぐら不安定な積み方、3種類以上ごちゃまぜの箱は減点。鞄は100均のS字フックでパイプにつるせます。本は横に支えがないと倒れるので、ブックエンドや壁ぎわへ。6〜9月は湿気の季節。段ごとに除湿剤（約2か月で使い切り）を置かないと減点です。</li><li>箱に入れると奥行きまで使えるので、たくさん入ります。衣装ケースなど高さのある箱では、服を上に重ねられます（下の服は取り出しにくい）。物を持ったまま箱をクリックすると、空いた所に入ります。</li><li>今の季節の物は取り出しやすい所へ、季節外れの物は手の届きにくい所へ。それが「使いやすさ」になります。</li><li>100均は10〜22時。行って帰るのに2時間（20時までに出かける）。平日は19〜23時、休みの日は9〜23時が片付けの時間。</li><li>目標の日までに片付けると評価されます。早く終わったら「できた！見てもらう」。</li></ul>`;
+function titleHTML(){
+  const sv=load();
+  return `<div class="ttl"><h1>しまいごと</h1><p>限られた収納に、一年分の暮らしをしまう。100均で道具をそろえ、季節が変われば衣替え。どの収納で暮らしますか？</p></div>
+  <div class="picks">${Object.entries(CLOSETS).map(([k,c])=>`<button class="pick" data-act="new" data-k="${k}"><div class="mini">${c.zones.map(z=>`<i class="${z.type}" style="flex:${z.h}">${z.name}</i>`).join('')}</div><b>${c.name}</b><small>${c.desc}</small><small>しまう物 ${c.items.length}点・予算 ¥${c.money.toLocaleString()}</small></button>`).join('')}</div>
+  ${sv&&!sv.ended?`<div class="row"><button class="red" data-act="cont">つづきから（${esc(CLOSETS[sv.ck].name)}・${fmtD(sv.day)}）</button></div>`:''}
+  <details><summary>遊び方</summary>${HELP}</details>
+  <p class="copy">© 2026 tenfivetwo</p>`;
+}
+function freshState(k){const c=CLOSETS[k];return{v:1,ck:k,day:0,min:startMin(0),money:c.money,hangers:c.hangers,packs:0,hooks:0,season:'冬',items:[],nid:1,ev:buildEvents(k),goals:[],results:[],log:[],worked:{},hand:null,ended:false}}
+function newGame(k){Q=[];$('#ov').hidden=true;S=freshState(k);undo=[];openBox=null;VIEW={};fireDue();save();render()}
+
+/* ---- 入力 ---- */
+const GAME=['hook','shop','buy','undo','skip','skipYes','sleep','sleepYes','rot','turn','fold','comp','toss','down','peek','holdbox','done'];
+function onAct(a,el){
+  if(S&&S.ended&&GAME.includes(a)){final();return}
+  if(S&&S.preview&&GAME.includes(a)){showModal(titleHTML(),true);return}
+  switch(a){
+    case'new':newGame(el.dataset.k);break;
+    case'cont':{const s=load();if(s){S=s;undo=[];openBox=null;Q=[];closeModal();render()}break}
+    case'close':closeModal();break;
+    case'title':Q=[];closeModal();showModal(titleHTML(),true);break;
+    case'menu':showModal(`<h2>メニュー</h2>${HELP}<div class="row"><button data-act="restart">はじめから</button><button class="red" data-act="close">閉じる</button></div>`);break;
+    case'restart':closeModal();showModal(`<h2>はじめから遊びますか？</h2><p>いまの記録（${esc(CL().name)}・${fmtD(S.day)}）は消えます。</p><div class="row"><button class="red" data-act="title">はじめから</button><button data-act="close">やめる</button></div>`);break;
+    case'shop':cart={};showModal(shopHTML());break;
+    case'cart+':cart[el.dataset.k]=(cart[el.dataset.k]||0)+1;$('#md').innerHTML=shopHTML();break;
+    case'cart-':cart[el.dataset.k]=Math.max(0,(cart[el.dataset.k]||0)-1);$('#md').innerHTML=shopHTML();break;
+    case'buy':buy();break;
+    case'cal':showModal(calHTML(),true);break;
+    case'sleep':showModal(`<h2>今日はここまで</h2><p>${fmtD(S.day)} ${fmtT(S.min)}。寝て${S.day<LAST?`、${fmtD(S.day+1)}に進みます`:'、一年の結果を見ます'}。寝ると「1つ戻す」は使えなくなります。</p><div class="row"><button class="red" data-act="sleepYes">寝る</button><button data-act="close">まだやる</button></div>`);break;
+    case'sleepYes':closeModal();undo=[];step();save();render();break;
+    case'skip':{const nx=S.ev.find(e=>!e.fired);if(!nx){warn('この先の予定はありません。「寝る」で一日ずつ進みます');break}
+      showModal(`<h2>次の予定まで進める</h2><p>${fmtD(nx.d)}「${esc(nx.title)}」まで日を進めます。あいだの日は片付けをしません。</p><div class="row"><button class="red" data-act="skipYes">進める</button><button data-act="close">やめる</button></div>`);break}
+    case'skipYes':{closeModal();undo=[];const nx=S.ev.find(e=>!e.fired);const tg=nx?nx.d:S.day;while(S.day<tg&&step());save();render();break}
+    case'undo':doUndo();break;
+    case'rot':doRot();break;
+    case'turn':doTurn();break;
+    case'fold':doFold();break;
+    case'hook':doHook();break;
+    case'comp':doComp();break;
+    case'toss':doToss();break;
+    case'down':putDown();break;
+    case'peek':openBox=S.hand;render();break;
+    case'holdbox':{const b=byId(openBox);if(b)hold(b);break}
+    case'closebox':openBox=null;render();break;
+    case'lay':VIEW[el.dataset.z]=el.dataset.d;pend=null;render();break;
+    case'compact':compactOrder();save();render();break;
+    case'done':if($('#md .stsheet'))closeModal();judge(+el.dataset.g);save();render();break;
+    case'status':renderSide();showModal(`<div class="stsheet">${$('#score').innerHTML}${$('#goals').innerHTML}${$('#logv').innerHTML}</div><div class="row"><button class="red" data-act="close">閉じる</button></div>`);break;
+  }
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='ov'){if($('#md [data-act=close]'))closeModal();return}
+  const a=e.target.closest('[data-act]');if(a){onAct(a.dataset.act,a);return}
+  if(!S||!$('#ov').hidden)return;
+  const card=e.target.closest('.card[data-id]');
+  if(card){if(S.preview){showModal(titleHTML(),true);return}const o=byId(card.dataset.id);if(S.hand===o.id){putDown();return}hold(o);if(o.cat==='box'&&!MOB.matches){openBox=o.id;render()}return}
+  const g=e.target.closest('.grid');if(g){if(S.preview){showModal(titleHTML(),true);return}if(S.ended){final();return}gridClick(e,g)}
+});
+document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse'},true);
+window.addEventListener('scroll',()=>{if(lastPtr==='touch'&&pend){pend=null;lastXY=null;const g=document.getElementById('ghost');g&&g.remove()}},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY)});
+document.addEventListener('keydown',e=>{
+  if(!$('#ov').hidden){if(e.key==='Escape'&&$('#md [data-act=close]'))closeModal();return}
+  if(!S||S.preview||S.ended)return;
+  if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();doUndo();return}
+  if(e.key==='r'||e.key==='R')doRot();else if(e.key==='t'||e.key==='T')doTurn();else if(e.key==='f'||e.key==='F')doFold();else if(e.key==='Escape')putDown();
+});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+
+/* ---- はじまり ---- */
+const dockRO=new ResizeObserver(()=>{
+  const r=document.documentElement.style,oh=[r.getPropertyValue('--dockH'),r.getPropertyValue('--topH'),r.getPropertyValue('--boxH')].join();
+  r.setProperty('--dockH',$('#dock').offsetHeight+'px');r.setProperty('--topH',($('.top').offsetHeight+$('.daybar').offsetHeight)+'px');r.setProperty('--boxH',($('#boxv').hidden?0:$('#boxv').offsetHeight)+'px');
+  if(S&&MOB.matches&&oh!==[r.getPropertyValue('--dockH'),r.getPropertyValue('--topH'),r.getPropertyValue('--boxH')].join())renderCloset();
+});
+[$('#dock'),$('.top'),$('#boxv')].forEach(e=>dockRO.observe(e));
+S=load();
+if(!S){S=freshState('closet');S.preview=true;S.ev[0].items.forEach(d=>S.items.push(mk(d)));S.items.push(mkBox('case'))}
+render();
+showModal(titleHTML(),true);
+}
+// 電波がなくても遊べるようにする（sw.js）。公開先（https）だけで使う。パソコンの確認では ?sw=1 で試せる
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
