@@ -129,7 +129,7 @@ body{touch-action:manipulation}
   #room .cards{grid-template-rows:repeat(2,42px)}#room .card{height:42px;min-height:42px}
   #hand.on~#room .cards,body.boxopen #room .cards{grid-template-rows:42px}#hand.on~#room h3,body.boxopen #room h3{display:none}
   #boxv .row{position:absolute;right:12px;top:34px;flex-direction:column;margin:0}#boxv .row button{min-width:92px}
-  #hand .row button,.tools button{min-height:38px}
+  #hand .row button,.tools button,#placebar button{min-height:38px}
   #dock{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:2px solid var(--wood);box-shadow:0 -8px 20px rgba(0,0,0,.15);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
   #room,#hand{order:0}
   #dock .panel{border:0;padding:0;background:transparent;border-radius:0}
@@ -138,6 +138,7 @@ body{touch-action:manipulation}
   #hand h3,#hand .note,kbd{display:none}
   #hand .hold{gap:8px}#hand .hold small{font-size:11.5px}
   #hand .row{flex-wrap:nowrap;overflow-x:auto;margin-top:6px;padding-bottom:2px}
+  #placebar button{min-height:42px}
   #hand .row button,.tools button{min-height:42px;padding:4px 10px;font-size:13.5px;flex:none;white-space:nowrap}
   #room h3{font-size:13px;margin:0 0 4px}
   #room .cards{grid-auto-flow:column;grid-template-rows:repeat(2,48px);grid-auto-columns:132px;grid-template-columns:none;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scroll-snap-type:x proximity}
@@ -223,6 +224,14 @@ body{touch-action:manipulation}
 .stsheet h3{margin:14px 0 6px;font-size:16px}.stsheet h3:first-child{margin-top:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .copy{margin:14px 0 0;text-align:center;font-size:11px;color:var(--mute)}
+/* 指で置くときのボタン列 */
+#placebar{display:none}
+body.placing #placebar{display:grid;grid-template-columns:1.3fr repeat(4,minmax(0,1fr)) 2.4fr;gap:4px;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,96vw);z-index:9;background:var(--bg);padding:6px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#placebar button{padding:0 4px;white-space:nowrap;font-size:14px}#placebar [data-act=nudge]{font-size:18px;line-height:1}
+#placebar .go{background:#2f9a60;border-color:#2f9a60;color:#fff;font-weight:700}
+#placebar .go:disabled{background:var(--allb);border-color:var(--edge);color:var(--mute);cursor:default}
+body.holding .grid{touch-action:none}
+@media(max-width:860px){body.placing .tools{display:none}body.placing #placebar{position:static;transform:none;width:auto;box-shadow:none;padding:0;border-radius:0}}
 /* ホーム画面のアプリ（iPhone）で、横向きのときノッチに隠れないように */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media(max-width:860px){#stage,#dock,#boxv{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}}
@@ -257,6 +266,14 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
         <button data-act="sleep">寝る</button>
         <button data-act="status">具合</button>
         <button data-act="menu">…</button>
+      </nav>
+      <nav id="placebar" aria-label="置く">
+        <button data-act="placeoff">やめる</button>
+        <button data-act="nudge" data-x="-1" data-y="0" aria-label="左へ1マス">◀</button>
+        <button data-act="nudge" data-x="0" data-y="-1" aria-label="上へ1マス">▲</button>
+        <button data-act="nudge" data-x="0" data-y="1" aria-label="下へ1マス">▼</button>
+        <button data-act="nudge" data-x="1" data-y="0" aria-label="右へ1マス">▶</button>
+        <button data-act="place" class="go">ここに置く</button>
       </nav>
     </div>
     <div id="boxv" class="panel" hidden></div>
@@ -517,7 +534,7 @@ const picK=(k,s)=>`<svg class="pic" viewBox="0 0 24 24" width="${s}" height="${s
 const pic=(o,s)=>picK(iconKey(o),s);
 
 /* ---- 状態 ---- */
-let S=null,Cz=28,undo=[],Q=[],cart={},openBox=null,lastXY=null,lastPtr='mouse',pend=null;
+let S=null,Cz=28,undo=[],Q=[],cart={},openBox=null,lastXY=null,lastPtr='mouse',pend=null,gT=null,drag=false;
 const CL=()=>CLOSETS[S.ck];
 const Z=k=>CL().zones.find(z=>z.k===k);
 const byId=id=>S.items.find(o=>o.id===id);
@@ -851,9 +868,8 @@ function gridClick(e,g){
   const io=itEl&&byId(itEl.dataset.id),boxT=io&&io!==hand&&io.cat==='box'&&(g.dataset.z||isBinder(io))&&(hand.cat!=='box'||(isBinder(hand)&&!isBinder(io)))?io:null;
   const t=boxT?null:tgtFrom(e.clientX,e.clientY,g,hand);
   if(lastPtr==='touch'){
-    /* 指のときは、1回目で置く場所を見せて、同じ所をもう一度タップしたら置く */
-    const key=boxT?'box:'+boxT.id:JSON.stringify(t);
-    if(pend!==key){pend=key;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY);$('#tip').textContent+='　→ もう一度タップで置く';return}
+    /* 指のときは、タップ（またはなぞる）で置く場所を見せるだけ。下の「ここに置く」で置く。矢印で1マスずつ動かせる */
+    pend=true;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY);placeBar();return
   }
   pend=null;if(lastPtr==='touch')lastXY=null;
   if(boxT){autoPut(hand,boxT);return}
@@ -861,27 +877,44 @@ function gridClick(e,g){
 }
 function ghostAt(x0,y0){
   const old=document.getElementById('ghost');
+  gT=null;
   if(!S||!S.hand||!$('#ov').hidden){old&&old.remove();return}
   const el=document.elementFromPoint(x0,y0),g=el&&el.closest('.grid');
   if(!g){old&&old.remove();return}
   const it=byId(S.hand),itEl=el.closest('.it');
   document.querySelectorAll('.it.fit,.it.nofit').forEach(e=>e.classList.remove('fit','nofit'));
-  if(itEl){const o=byId(itEl.dataset.id);if(o&&o!==it&&o.cat==='box'&&(g.dataset.z||isBinder(o))&&(it.cat!=='box'||(isBinder(it)&&!isBinder(o)))){old&&old.remove();const f=boxFit(it,o);itEl.classList.add(f.ok?'fit':'nofit');tip(f.ok?`クリックで「${o.name}」の中に入れる（3分）`:`入りません：${f.why}`);return}}
+  if(itEl){const o=byId(itEl.dataset.id);if(o&&o!==it&&o.cat==='box'&&(g.dataset.z||isBinder(o))&&(it.cat!=='box'||(isBinder(it)&&!isBinder(o)))){old&&old.remove();const f=boxFit(it,o);gT={box:o,ok:f.ok};itEl.classList.add(f.ok?'fit':'nofit');tip(f.ok?`${lastPtr==='touch'?'下の「箱に入れる」で':'クリックで'}「${o.name}」の中に入れる（3分）`:`入りません：${f.why}`);return}}
   const t=tgtFrom(x0,y0,g,it),r=check(it,t),c=+g.dataset.c,pipe=g.classList.contains('pipe')&&hg(it);
   let[w,h]=size(it,t.t==='box'?byId(t.b):null);if(pipe)h=hL(it);
   let gh=old;if(!gh||gh.parentNode!==g){old&&old.remove();gh=document.createElement('div');gh.id='ghost';g.appendChild(gh)}
   const hw=w,hh=h;const wo=r.ok&&t.t==='zone'?wrinkleAt(it,t,t.x,t.y,hw,hh):null;
   let sim=null;
   if(r.ok&&!wo){const sv=it.loc,pre=crushSet();it.loc=locFrom(it,t,r);const nc=S.items.filter(o=>crushed(o)&&!pre.has(o.id));sim=nc.length?`置けますが、「${nc[0].name}」がつぶれます（減点）`:unstable(it)?'置けますが、ぐらぐらして不安定です（減点）':null;it.loc=sv}
+  gT={t,ok:r.ok};
   gh.className='ghost '+(r.ok?(wo||sim?'warn':'ok'):'ng');
   gh.style.cssText=`left:${t.x*c}px;top:${pipe?7:t.y*c}px;width:${w*c}px;height:${h*c-(pipe?8:0)}px`;
   tip(r.ok?(wo?`置けますが、服の裾が「${wo.name}」に当たってしわになります（減点）`:sim?sim:r.lv?`ここに重ねられます（${r.lv+1}段目・3分）`:`ここに置けます（${where(t)}・3分）`):r.why);
 }
 const handItem=()=>S.hand?byId(S.hand):null;
+/* 指で置くときの下のボタン（ここに置く・やめる・矢印）。出ている間は操作ボタンの列と入れ替える（高さは同じ） */
+function placeBar(){
+  const on=!!(lastPtr==='touch'&&pend&&S&&S.hand&&$('#ov').hidden&&lastXY);
+  document.body.classList.toggle('placing',on);if(!on)return;
+  const b=$('#placebar [data-act=place]');b.disabled=!(gT&&gT.ok);
+  b.textContent=!gT?'置く場所をタップ':gT.ok?(gT.box?'箱に入れる':'ここに置く'):'置けない';
+}
+function placeOff(){pend=null;lastXY=null;gT=null;const g=document.getElementById('ghost');g&&g.remove();document.querySelectorAll('.it.fit,.it.nofit').forEach(e=>e.classList.remove('fit','nofit'));placeBar()}
+function placeGo(){const hand=handItem(),T=gT;if(!hand||!T||!T.ok)return;pend=null;lastXY=null;gT=null;placeBar();if(T.box)autoPut(hand,T.box);else placeAt(hand,T.t)}
+function nudge(dx,dy){
+  if(!lastXY)return;const el=document.elementFromPoint(lastXY[0],lastXY[1]),g=el&&el.closest('.grid');if(!g)return;
+  const c=+g.dataset.c,r=g.getBoundingClientRect();
+  lastXY=[Math.min(r.right-2,Math.max(r.left+2,lastXY[0]+dx*c)),Math.min(r.bottom-2,Math.max(r.top+2,lastXY[1]+dy*c))];
+  ghostAt(lastXY[0],lastXY[1]);placeBar();
+}
 function doTurn(){const o=handItem();if(!o||!turnable(o))return;o.turn=!o.turn;tip(o.turn?`「${o.name}」を横向きにした（幅${fsz(o)[0]*10}cm・奥行き${dpOf(o)*10}cm）`:`「${o.name}」を正面向きに戻した`);save();render()}
 function doRot(){const o=handItem();if(!o||!rotatable(o))return;o.rot=!o.rot;save();render()}
 function doFold(){const o=handItem();if(!o||o.cat!=='cloth')return;if(o.comp){warn('圧縮袋から出してからにしましょう');return}
-  act(5,()=>{if(o.form==='hang'){o.form='fold';if(o.hasHanger){o.hasHanger=false;S.hangers++}tip(`「${o.name}」をたたんだ。ハンガーは1本戻った（5分）`)}else{o.form='hang';tip(`「${o.name}」をハンガーにかける形にした（5分）`)}o.rot=false})}
+  act(5,()=>{if(o.form==='hang'){o.form='fold';o.turn=false;if(o.hasHanger){o.hasHanger=false;S.hangers++}tip(`「${o.name}」をたたんだ。ハンガーは1本戻った（5分）`)}else{o.form='hang';o.turn=false;tip(`「${o.name}」をハンガーにかける形にした（5分）`)}o.rot=false})}
 function doComp(){const o=handItem();if(!o)return;if(!o.comp&&S.packs<1){warn('圧縮袋がありません（100均で買えます）');return}
   act(5,()=>{o.comp=!o.comp;S.packs+=o.comp?-1:1;tip(o.comp?`「${o.name}」を圧縮袋に入れた（5分）`:`「${o.name}」を袋から出した（5分）`)})}
 function doHook(){const o=handItem();if(!o||o.cat!=='bag')return;act(1,()=>{if(o.hook){o.hook=false;if(o.hasHook){o.hasHook=false;S.hooks=(S.hooks||0)+1}tip(`「${o.name}」をフックから外した`)}else{o.hook=true;o.rot=false;tip(`「${o.name}」をフックでつるす形にした。パイプに置けます`)}})}
@@ -913,7 +946,7 @@ function itemHTML(o,c,pipe,extra){
   const lv=o.loc.t==='box'?o.loc.lv||0:0;if(lv)label+=`<small>${lv+1}段目</small>`;
   const relN={all:'一年中使う',on:'今の季節に使う',off:'季節外れ'}[rel(o)];
   const wrk=pipe&&wrinkled(o);if(wrk)label+='<small>しわ</small>';const fal=fallen(o);if(fal)label+='<small>倒れ</small>';
-  const crs=crushed(o);if(crs)label+='<small>つぶれ</small>';const uns=unstable(o);if(uns)label+='<small>ぐらつき</small>';if(o.turn&&o.loc.t==='zone')label+='<small>横向き</small>';if(o.cat==='box'&&mixed(o))label+='<small>ごちゃまぜ</small>';
+  const crs=crushed(o);if(crs)label+='<small>つぶれ</small>';const uns=unstable(o);if(uns)label+='<small>ぐらつき</small>';if(o.turn&&turnable(o)&&o.loc.t==='zone')label+='<small>横向き</small>';if(o.cat==='box'&&mixed(o))label+='<small>ごちゃまぜ</small>';
   const bo=o.cat==='box'?' b-'+BOX[o.kind].open:o.cat==='tool'?' k-'+o.kind+(isDry(o)&&dryLeft(o)<=0?' spent':''):'';
   if(isDry(o)&&o.loc.t==='zone')label+=dryLeft(o)>0?`<small>あと${dryLeft(o)}日</small>`:'<small>使い切り</small>';
   const cls=`it${tiny?' tiny':''}${row1?' row1':''}${extra?' '+extra:''}${bo}${wrk?' wr':''}${fal?' fall':''}${crs?' crush':''}${uns?' unst':''}${o.hook&&pipe?' hooked':''}${pipe?' hung':''} c-${o.cat} s-${sk(o)}${o.cat==='cloth'?' f-'+o.form:''}${o.old?' old':''}${o.comp?' comp':''}${o.id===openBox?' open':''}${lv?' stk':''}${o.loc.t==='box'&&covered(o)?' under':''}`;
@@ -952,8 +985,8 @@ function hint(o){
 }
 function renderHand(){
   const el=$('#hand'),o=handItem();
-  if(!o){el.classList.remove('on');el.innerHTML=`<h3>手元</h3><p class="note">部屋に出ている物を選ぶと手に持ちます。収納の中をクリックすると置けます。置いた物をクリックすると、また持てます。</p>`;return}
-  el.classList.add('on');const[w,h]=size(o);const b=[];
+  if(!o){el.classList.remove('on');document.body.classList.remove('holding');el.innerHTML=`<h3>手元</h3><p class="note">部屋に出ている物を選ぶと手に持ちます。収納の中をクリックすると置けます（指では、タップかなぞって場所を決め、下の「ここに置く」）。置いた物をクリックすると、また持てます。</p>`;return}
+  el.classList.add('on');document.body.classList.add('holding');const[w,h]=size(o);const b=[];
   if(rotatable(o))b.push(`<button data-act="rot">向きを変える<kbd>R</kbd></button>`);
   if(turnable(o))b.push(`<button data-act="turn">${o.turn?'正面向きに戻す':'横向きにする'}<kbd>T</kbd></button>`);
   if(o.cat==='cloth'&&!o.comp)b.push(`<button data-act="fold">${o.form==='hang'?'たたむ':'ハンガーにかける'}<kbd>F</kbd><small>5分</small></button>`);
@@ -962,7 +995,7 @@ function renderHand(){
   if(o.cat==='bag')b.push(`<button data-act="hook">${o.hook?'フックから外す':'フックにかける'}<small>1分</small></button>`);
   if(o.old||isDry(o))b.push(`<button data-act="toss">${isDry(o)?'捨てる':'手放す'}<small>10分</small></button>`);
   b.push(`<button data-act="down">部屋に置く<kbd>Esc</kbd></button>`);
-  el.innerHTML=`<h3>手に持っている物</h3><div class="hold"><span class="sw s-${sk(o)}">${pic(o,22)}</span><div><b>${esc(o.name)}</b><br><small>${CATN[o.cat]}・${o.season}・大きさ${w}×${h}・奥行き${dpOf(o)*10}cm・${WTN(o)}${o.turn?'・横向き':''}${o.comp?'・圧縮中':''}${o.old?'・もう使っていない':''}</small></div></div><p class="note">${hint(o)}</p><div class="row">${b.join('')}</div>`;
+  el.innerHTML=`<h3>手に持っている物</h3><div class="hold"><span class="sw s-${sk(o)}">${pic(o,22)}</span><div><b>${esc(o.name)}</b><br><small>${CATN[o.cat]}・${o.season}・大きさ${w}×${h}・奥行き${dpOf(o)*10}cm・${WTN(o)}${o.turn&&turnable(o)?'・横向き':''}${o.comp?'・圧縮中':''}${o.old?'・もう使っていない':''}</small></div></div><p class="note">${hint(o)}</p><div class="row">${b.join('')}</div>`;
 }
 function renderBox(){
   const el=$('#boxv'),b=openBox&&byId(openBox);
@@ -1002,7 +1035,7 @@ function renderSide(){
   $('#goals').innerHTML=`<h3>目標と予定</h3>${S.goals.map(g=>{const e=S.ev[g];return `<div class="goal"><b>${esc(e.title)}</b><small>${fmtD(e.due)}まで（あと${e.due-S.day}日）</small><button data-act="done" data-g="${g}">できた！見てもらう</button></div>`}).join('')||'<p class="note">いまは目標なし。</p>'}<p class="note">次の予定：${nx?`${fmtD(nx.d)} ${esc(nx.title)}`:'なし'}</p>`;
   $('#logv').innerHTML=`<h3>できごと</h3><ul class="log">${S.log.slice(0,8).map(l=>`<li><time>${dateOf(l.d).getMonth()+1}/${dateOf(l.d).getDate()} ${fmtT(l.m)}</time>${esc(l.s)}</li>`).join('')}</ul>`;
 }
-function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1])}
+function render(){if(!S)return;renderTop();renderCloset();renderHand();renderBox();renderRoom();renderSide();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar()}
 
 /* ---- 窓 ---- */
 function showModal(html,wide){Q.push({html,wide});if($('#ov').hidden)nextModal()}
@@ -1074,6 +1107,9 @@ function onAct(a,el){
     case'lay':VIEW[el.dataset.z]=el.dataset.d;pend=null;render();break;
     case'compact':compactOrder();save();render();break;
     case'done':if($('#md .stsheet'))closeModal();judge(+el.dataset.g);save();render();break;
+    case'place':placeGo();break;
+    case'placeoff':placeOff();break;
+    case'nudge':nudge(+el.dataset.x,+el.dataset.y);break;
     case'status':renderSide();showModal(`<div class="stsheet">${$('#score').innerHTML}${$('#goals').innerHTML}${$('#logv').innerHTML}</div><div class="row"><button class="red" data-act="close">閉じる</button></div>`);break;
   }
 }
@@ -1085,9 +1121,10 @@ document.addEventListener('click',e=>{
   if(card){if(S.preview){showModal(titleHTML(),true);return}const o=byId(card.dataset.id);if(S.hand===o.id){putDown();return}hold(o);if(o.cat==='box'&&!MOB.matches){openBox=o.id;render()}return}
   const g=e.target.closest('.grid');if(g){if(S.preview){showModal(titleHTML(),true);return}if(S.ended){final();return}gridClick(e,g)}
 });
-document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse'},true);
-window.addEventListener('scroll',()=>{if(lastPtr==='touch'&&pend){pend=null;lastXY=null;const g=document.getElementById('ghost');g&&g.remove()}},{passive:true});
-document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY)});
+document.addEventListener('pointerdown',e=>{lastPtr=e.pointerType||'mouse';drag=lastPtr==='touch'&&S&&S.hand&&!S.preview&&!S.ended&&$('#ov').hidden&&!!e.target.closest('.grid')},true);
+document.addEventListener('pointerup',()=>{drag=false},true);document.addEventListener('pointercancel',()=>{drag=false},true);
+window.addEventListener('scroll',()=>{if(lastPtr==='touch'&&pend&&!drag)placeOff()},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(drag){pend=true;lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY);placeBar()}return}lastXY=[e.clientX,e.clientY];ghostAt(e.clientX,e.clientY)});
 document.addEventListener('keydown',e=>{
   if(!$('#ov').hidden){if(e.key==='Escape'&&$('#md [data-act=close]'))closeModal();return}
   if(!S||S.preview||S.ended)return;
@@ -1100,7 +1137,7 @@ let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(rend
 const dockRO=new ResizeObserver(()=>{
   const r=document.documentElement.style,oh=[r.getPropertyValue('--dockH'),r.getPropertyValue('--topH'),r.getPropertyValue('--boxH')].join();
   r.setProperty('--dockH',$('#dock').offsetHeight+'px');r.setProperty('--topH',($('.top').offsetHeight+$('.daybar').offsetHeight)+'px');r.setProperty('--boxH',($('#boxv').hidden?0:$('#boxv').offsetHeight)+'px');
-  if(S&&MOB.matches&&oh!==[r.getPropertyValue('--dockH'),r.getPropertyValue('--topH'),r.getPropertyValue('--boxH')].join())renderCloset();
+  if(S&&MOB.matches&&oh!==[r.getPropertyValue('--dockH'),r.getPropertyValue('--topH'),r.getPropertyValue('--boxH')].join()){renderCloset();if(lastXY)ghostAt(lastXY[0],lastXY[1]);placeBar()}
 });
 [$('#dock'),$('.top'),$('#boxv')].forEach(e=>dockRO.observe(e));
 S=load();
